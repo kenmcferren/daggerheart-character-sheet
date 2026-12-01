@@ -3127,6 +3127,10 @@
               "rules": "A ship with every HP marked is **Disabled**. It can't fly, attack or take other ship actions. See Damage."
             },
             {
+              "name": "Draining",
+              "rules": "A Draining attack deals Stress instead of HP. Find the HP the target would mark as usual (thresholds, size difference and any reductions), then it marks that much Stress instead. Stress it can't mark becomes HP, as usual."
+            },
+            {
               "name": "While Available",
               "rules": "If this card is in your ship's loadout or vault, you gain its passive benefit."
             },

@@ -67,6 +67,7 @@ Build a Solo Flier and the Hub Ship with the same steps.
 - **Hull Points (HP):** A ship's Hit Points, tracked per system. When a ship marks HP, the pilot chooses which systems mark them, unless an adversary's feature says otherwise.
 - **Breached:** A system with all its HP marked is Breached. Every action using a Breached system has disadvantage, whether or not it comes from a domain card.
 - **Disabled:** A ship with every HP marked is Disabled. It can't fly, attack or take other ship actions. See Damage.
+- **Draining:** A Draining attack deals Stress instead of HP. Find the HP the target would mark as usual (thresholds, size difference and any reductions), then it marks that much Stress instead. Stress it can't mark becomes HP, as usual.
 - **While Available:** If this card is in your ship's loadout or vault, you gain its passive benefit.
 - **Sense:** A ship can sense another ship within sensor range (Very Far, unless a domain card changes it) that isn't blocked by other ships or danger zones.
 - **Lock / Locked:** See Locks. Features marked "**With Lock:**" need their target to be Locked.
