@@ -79,19 +79,4 @@ Done and archived 2026-11-08: `Docs/archive/series-15.md`.
 Done and archived 2026-11-10: `Docs/archive/series-16.md`.
 
 ## Series 17: App frame
-Status: steps 1-5 done 2026-12-02 (owner picked frame A); step 6 tests done, owner live check pending.
-First series of the app version (outline in `long-term-to-do.md`): an installable web app with Characters / Create / Tracker / Wiki tabs. This series builds only the frame; existing screens move inside it unchanged. Out of scope: save library changes, wiki content, tracker (later series). PDF printing stays as is.
-1. [x] Layout sketch (owner picked A, 2026-12-02: bottom tabs on phone, tabs in the header on desktop): two or three frame options as one static page (`TestArtifacts/s17-frame/options.html`) at phone and desktop widths, light and dark. Owner picks by letter. No `src/` changes.
-2. [x] Routes (done 2026-12-02; also `#/create/<id>` for the level 1 wizard and `#/characters/<id>/level-up`; level 1 ids redirect to the creator, level 2+ to the view; new characters and ships save at once; Tracker/Wiki show a one-line placeholder until step 4): hash routes (`#/characters`, `#/characters/<id>`, `#/create`, `#/ships/<id>`, `#/tracker`, `#/wiki`) replace the `Screen` state in `src/App.tsx`. Browser Back works; a refresh reopens the same character or ship. Parse/format lives in `src/ui/routes.ts` with unit tests. Autosave-on-leave behaviour (`home`, `shipHome`) is kept.
-3. [x] Frame (done 2026-12-02: `src/ui/Frame.tsx`, nav helpers in `src/ui/nav.ts`; Start splits into the Characters tab (saved lists, import, "+ New") and the Create tab (new character, new ship); the theme toggle moved into the header; LevelUp keeps its Cancel button; on phones the Back/Next row of the character wizard, ship wizard and level-up is pinned just above the tab bar (`.step-nav`, owner OK 2026-12-02)): tab bar (bottom on phones, top on desktop) and a header with save status and the theme toggle. Start, Wizard, CharacterView, LevelUp and ShipWizard render inside it; their own Home buttons give way to the tabs.
-4. [x] Tracker and Wiki tabs (done 2026-12-02: `src/ui/ComingSoon.tsx`) as placeholders ("coming in a later series"), each with a row in `Docs/deferred-queue.md`.
-5. [x] Install and offline (done 2026-12-02: navigations get the cached app shell; cache lookups ignore `Vary`, which had broken offline script/CSS loads since the worker was added; app icon drawn in `scripts/app-icons/icon.svg`, PNGs by `node scripts/app-icons/make-app-icons.mjs`; manifest has PNG and maskable icons, `start_url` `./#/characters`; `src/ui/InstallButton.tsx` in the header; checked offline on `vite preview` (launch config `built`), not yet on a device): `sw.js` serves every route offline; manifest `start_url`, `display` and icons checked; an Install button where the browser offers one.
-6. [~] Tests tagged `[s17]`, `Run-All-Tests.bat`, owner live check on a phone and a desktop (also closes the long-term "service worker offline install" live check if done on a device).
-   - Done 2026-12-02: 18 `[s17]` tests (`tests/routes.test.ts`, `tests/app-shell.test.ts`: routes, history depth/Back, manifest and icons, service worker shell/Vary/install list); `Run-All-Tests.bat` 132 passed, 0 failed (`TestArtifacts/2026-12-03T04-51-37/report.html`).
-   - Owner live check (needs the series committed and pushed; a phone cannot install from a LAN `http://` address):
-     1. Phone: tabs along the bottom; Back/Next pinned above them while creating; header shows name, Saved and theme.
-     2. Phone: browser Back between screens; pull-to-refresh on a character reopens it.
-     3. Phone: install (Android: Install button or browser menu; iPhone: Share > Add to Home Screen); home-screen icon is the dagger-heart; it opens on Characters with no browser bar.
-     4. Phone: airplane mode, open the installed app, open a saved character, make a PDF.
-     5. Desktop: tabs in the header; Install button in Chrome/Edge; installed window opens on Characters.
-     6. Desktop: Tracker and Wiki tabs show the "coming in a later series" panels.
+Done and archived 2026-12-03: `Docs/archive/series-17.md`.
