@@ -221,7 +221,7 @@ export function LevelUp({ from, onDone, onCancel }: Props) {
             </>
           )}
 
-          <div className="nav">
+          <div className="nav step-nav">
             <button type="button" disabled={at === 0} onClick={() => setAt(at - 1)}>Back</button>
             {step !== 'review' && <button type="button" className="primary" disabled={!stepOk} onClick={() => setAt(at + 1)}>Next</button>}
           </div>

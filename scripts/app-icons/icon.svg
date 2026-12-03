@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- App icon (Series 17 step 5): a dagger through a heart. The background and glyph scale placeholders are filled in by make-app-icons.mjs. -->
+  BG_SHAPE
+  <g transform="translate(256 256) scale(GLYPH_SCALE) translate(-256 -256)">
+    <path fill="#f4eefe" d="M256 412C120 322 104 222 164 184c40-25 78-8 92 26 14-34 52-51 92-26 60 38 44 138-92 228z"/>
+    <path fill="#7a2fd0" stroke="#f4eefe" stroke-width="12" stroke-linejoin="round" d="M236 160h40v214l-20 66-20-66z"/>
+    <rect x="186" y="140" width="140" height="26" rx="13" fill="#f4eefe"/>
+    <rect x="243" y="86" width="26" height="58" rx="8" fill="#f4eefe"/>
+    <circle cx="256" cy="76" r="18" fill="#f4eefe"/>
+  </g>
+</svg>

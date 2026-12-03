@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Character, Creation } from './engine/character'
 import type { CreationSetup } from './engine/creation'
 import { Start } from './ui/Start'
@@ -8,19 +8,35 @@ import { LevelUp } from './ui/LevelUp'
 import { ShipWizard } from './ui/ShipWizard'
 import { ShipLinks } from './ui/ShipLinks'
 import type { Ship, ShipRole } from './engine/ship'
-import { normalize, setupOf, shipStore, startCharacter, startShip, store } from './ui/data'
+import { normalize, setupOf, shipLabel, shipStore, startCharacter, startShip, store } from './ui/data'
+import { characterIdOf, formatRoute, HOME, parseRoute, routeForLevel, shipIdOf, tabOf } from './ui/routes'
+import { back, go, NAVIGATE, navState } from './ui/nav'
+import { Frame } from './ui/Frame'
+import { ComingSoon } from './ui/ComingSoon'
 import './ui/ui.css'
 
-type Screen = { kind: 'start' } | { kind: 'wizard'; opened: boolean } | { kind: 'view'; c: Character } | { kind: 'levelup'; from: Character }
-  | { kind: 'ship'; opened: boolean; back: Screen }
+const Pending = ({ text }: { text: string }) => <div className="start"><p className="hint">{text}</p></div>
+const nameOf = (c: Character) => c.name || 'Unnamed character'
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>({ kind: 'start' })
-  const [ch, setCh] = useState<Character | null>(null)
-  const [status, setStatus] = useState('')
-  const dirty = useRef(false)
-  const [setup, setSetup] = useState<CreationSetup | null>(null)
+  const [hash, setHash] = useState(() => location.hash)
+  useEffect(() => {
+    const sync = () => setHash(location.hash)
+    for (const e of ['hashchange', 'popstate', NAVIGATE]) window.addEventListener(e, sync)
+    return () => { for (const e of ['hashchange', 'popstate', NAVIGATE]) window.removeEventListener(e, sync) }
+  }, [])
+  const route = useMemo(() => parseRoute(hash), [hash])
+  // Keep the address bar in canonical form (a bare URL becomes #/characters) without adding history.
+  useEffect(() => { if (formatRoute(route) !== hash) go(route, { replace: true }) }, [route, hash])
 
+  const [notice, setNotice] = useState('')
+  const [status, setStatus] = useState('')
+
+  // The open character: edited by the wizard, read by the view and level-up.
+  const [ch, setCh] = useState<Character | null>(null)
+  const [setup, setSetup] = useState<CreationSetup | null>(null)
+  const [opened, setOpened] = useState(true)
+  const dirty = useRef(false)
   const update = useCallback((fn: (c: Character, cr: Creation) => void) => {
     setCh((prev) => {
       if (!prev) return prev
@@ -30,7 +46,6 @@ export default function App() {
       return next
     })
   }, [])
-
   // Autosave shortly after each change.
   useEffect(() => {
     if (!ch || !dirty.current) return
@@ -41,8 +56,9 @@ export default function App() {
     return () => clearTimeout(t)
   }, [ch])
 
-  // Ships (Series 14): same autosave pattern, own store. `back` is the screen the ship was opened from.
+  // The open ship (Series 14): same autosave pattern, own store.
   const [ship, setShip] = useState<Ship | null>(null)
+  const [shipOpened, setShipOpened] = useState(true)
   const shipDirty = useRef(false)
   const updateShip = useCallback((fn: (s: Ship) => void) => {
     setShip((prev) => {
@@ -61,25 +77,102 @@ export default function App() {
     }, 400)
     return () => clearTimeout(t)
   }, [ship])
-  const openShip = (s: Ship, opened: boolean, back: Screen) => { shipDirty.current = !opened; setStatus(opened ? 'Saved' : ''); setShip(s); setScreen({ kind: 'ship', opened, back }) }
-  const newShip = (role: ShipRole, characterLineageId: string | null, back: Screen) => openShip(startShip(role, characterLineageId), false, back)
-  const shipHome = async (back: Screen) => { if (ship && shipDirty.current) await shipStore.save(ship).catch(() => {}); shipDirty.current = false; setShip(null); setScreen(back) }
-  const shipsFor = (c: Character, here: Screen) => <ShipLinks ch={c} onOpenShip={(s) => openShip(s, true, here)} onNewShip={(id) => newShip('flier', id, here)} />
 
-  const open = (c: Character, opened: boolean) => { dirty.current = false; setStatus(opened ? 'Saved' : ''); setCh(normalize(c)); setSetup(setupOf(c)); setScreen({ kind: 'wizard', opened }) }
-  const home = async () => { if (ch && dirty.current) await store.save(ch).catch(() => {}); dirty.current = false; setCh(null); setScreen({ kind: 'start' }) }
+  // Load what the route names; save and drop what it no longer names (autosave-on-leave).
+  const chRef = useRef(ch); chRef.current = ch
+  const shipRef = useRef(ship); shipRef.current = ship
+  const wantCh = characterIdOf(route), wantShip = shipIdOf(route)
+  useEffect(() => {
+    let stale = false
+    void (async () => {
+      const cur = chRef.current, sh = shipRef.current
+      if (cur && cur.id !== wantCh) {
+        if (dirty.current) await store.save(cur).catch(() => {})
+        dirty.current = false
+        if (!stale) setCh(null)
+      }
+      if (sh && sh.id !== wantShip) {
+        if (shipDirty.current) await shipStore.save(sh).catch(() => {})
+        shipDirty.current = false
+        if (!stale) setShip(null)
+      }
+      if (stale) return
+      const fresh = !!navState()?.fresh
+      if (wantCh && cur?.id !== wantCh) {
+        const c = await store.load(wantCh).catch(() => null)
+        if (stale) return
+        if (!c) { setNotice('That character is not saved on this device.'); go(HOME, { replace: true }); return }
+        dirty.current = false; setStatus('Saved'); setOpened(!fresh); setCh(normalize(c)); setSetup(setupOf(c))
+      }
+      if (wantShip && sh?.id !== wantShip) {
+        const s = await shipStore.load(wantShip).catch(() => null)
+        if (stale) return
+        if (!s) { setNotice('That ship is not saved on this device.'); go(HOME, { replace: true }); return }
+        shipDirty.current = false; setStatus('Saved'); setShipOpened(!fresh); setShip(s)
+      }
+    })()
+    return () => { stale = true }
+  }, [wantCh, wantShip])
 
-  if (screen.kind === 'ship' && ship) {
-    return <ShipWizard key={ship.id} ship={ship} update={updateShip} saveStatus={status} onHome={() => void shipHome(screen.back)} opened={screen.opened} />
+  // Level 1 characters open in the creator, level 2+ in the view.
+  useEffect(() => {
+    if (!ch || ch.id !== wantCh) return
+    const r = routeForLevel(route, ch.level)
+    if (r) go(r, { replace: true })
+  }, [ch, wantCh, route])
+
+  useEffect(() => { if (route.kind !== 'characters') setNotice('') }, [route.kind])
+
+  const newCharacter = async (supplements: string[]) => {
+    const c = normalize(startCharacter(supplements))
+    await store.save(c)
+    go({ kind: 'creating', id: c.id }, { fresh: true })
   }
-  if (screen.kind === 'view') {
-    return <CharacterView key={screen.c.id} ch={screen.c} extra={shipsFor(screen.c, screen)} onLevelUp={(c) => setScreen({ kind: 'levelup', from: c })} onOpen={(c) => (c.level > 1 ? setScreen({ kind: 'view', c }) : open(c, true))} onHome={() => setScreen({ kind: 'start' })} />
+  const newShip = async (role: ShipRole, characterLineageId: string | null) => {
+    const s = startShip(role, characterLineageId)
+    await shipStore.save(s)
+    go({ kind: 'ship', id: s.id }, { fresh: true })
   }
-  if (screen.kind === 'levelup') {
-    return <LevelUp key={screen.from.id} from={screen.from} onDone={(c) => setScreen({ kind: 'view', c })} onCancel={() => setScreen(screen.from.level > 1 ? { kind: 'view', c: screen.from } : { kind: 'start' })} />
+  const openCharacter = (c: Character) => go({ kind: 'character', id: c.id })
+  const openShip = (s: Ship) => go({ kind: 'ship', id: s.id })
+  const levelUp = (c: Character) => go({ kind: 'levelup', id: c.id })
+  const shipsFor = (c: Character) => <ShipLinks ch={c} onOpenShip={openShip} onNewShip={(id) => void newShip('flier', id)} />
+
+  const tab = tabOf(route)
+  const frame = (title: string, kicker: string, body: React.ReactNode, saving = false) => (
+    <Frame tab={tab} title={title} kicker={kicker} status={saving ? status : undefined}>{body}</Frame>
+  )
+  const start = (section: 'characters' | 'create') => (
+    <Start section={section} onCreate={() => go({ kind: 'create' })} onStart={(s) => void newCharacter(s)} onOpen={openCharacter} onLevelUp={levelUp} onOpenShip={openShip} onNewShip={(role) => void newShip(role, null)} />
+  )
+
+  switch (route.kind) {
+    case 'ship':
+      return ship?.id === route.id
+        ? frame(ship.name || `Unnamed ${ship.role === 'hub' ? 'Hub Ship' : 'Solo Flier'}`, shipLabel(ship), <ShipWizard key={ship.id} ship={ship} update={updateShip} onHome={back} opened={shipOpened} />, true)
+        : frame('…', 'Ship', <Pending text="Opening ship…" />)
+    case 'character':
+      return ch?.id === route.id && ch.level > 1
+        ? frame(nameOf(ch), 'Character', <CharacterView key={ch.id} ch={ch} extra={shipsFor(ch)} onLevelUp={levelUp} onOpen={openCharacter} />)
+        : frame('…', 'Character', <Pending text="Opening character…" />)
+    case 'levelup':
+      return ch?.id === route.id
+        ? frame(nameOf(ch), 'Level up', <LevelUp key={ch.id} from={ch} onDone={(c) => go({ kind: 'character', id: c.id }, { replace: true })} onCancel={back} />)
+        : frame('…', 'Level up', <Pending text="Opening character…" />)
+    case 'creating':
+      return ch?.id === route.id && ch.level <= 1 && setup
+        ? frame(nameOf(ch), 'Creating', <Wizard key={ch.id} ch={ch} setup={setup} update={update} onHome={() => go(HOME)} opened={opened} reviewExtra={shipsFor(ch)} />, true)
+        : frame('…', 'Creating', <Pending text="Opening character…" />)
+    case 'tracker':
+      return frame('Tracker', 'Daggerheart', <ComingSoon tab="tracker" />)
+    case 'wiki':
+      return frame('Wiki', 'Daggerheart', <ComingSoon tab="wiki" />)
+    case 'create':
+      return frame('Create', 'Daggerheart', start('create'))
+    default:
+      return frame('Characters', 'Daggerheart', <>
+        {notice && <div className="start"><p className="issues" role="alert">{notice}</p></div>}
+        {start('characters')}
+      </>)
   }
-  if (screen.kind === 'start' || !ch || !setup) {
-    return <Start onStart={(s) => { const c = startCharacter(s); dirty.current = true; setCh(normalize(c)); setSetup(setupOf(c)); setStatus(''); setScreen({ kind: 'wizard', opened: false }) }} onOpen={(c) => (c.level > 1 ? setScreen({ kind: 'view', c }) : open(c, true))} onLevelUp={(c) => setScreen({ kind: 'levelup', from: c })} onOpenShip={(s) => openShip(s, true, { kind: 'start' })} onNewShip={(role) => newShip(role, null, { kind: 'start' })} />
-  }
-  return <Wizard key={ch.id} ch={ch} setup={setup} update={update} saveStatus={status} onHome={home} opened={screen.opened} reviewExtra={shipsFor(ch, { kind: 'wizard', opened: true })} />
 }

@@ -113,7 +113,7 @@ function greyBoxes(n: number, d = 11): Item {
 }
 
 /** The refit page: where advancements, the vault and compartments are tracked. Column width is half the page. */
-function addRefitPage(s: Sheet, r: ShipRules, ship: Ship, pilot: ShipPilot | null) {
+function addRefitPage(s: Sheet, r: ShipRules, ship: Ship, _pilot: ShipPilot | null) {
   s.newPage()
   const adv = r.advancement
   if (!adv) return

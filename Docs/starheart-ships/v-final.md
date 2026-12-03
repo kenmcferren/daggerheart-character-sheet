@@ -48,7 +48,7 @@ Build a Solo Flier and the Hub Ship with the same steps.
 | Plated | 3 | 6 | 11 | 11/24 |
 | Bulky | 4 | 5 | 9 | 13/28 |
 
-4. **Domains.** Choose two domains. The descriptions are shown in the creator, not printed.
+4. **Choose Your Ship Archetype.** Choose two domains; the pair sets your ship's archetype (listed after the domains). The descriptions are shown in the creator, not printed.
    - **Flesh** (Hope): Living ships, grown, bred or tamed rather than built. They heal their own wounds, flex around danger and feel what their crew feels.
    - **Mind** (Analysis Tokens, magic damage): Magical ships, carved with runes, crewed by spellcasters or run by a thinking core. They calculate, conjure and see what others miss.
    - **Void** (Fear): Strange ships, made of things that shouldn't exist or touched by the dark between stars. They bend space, drain warmth and feed on dread.

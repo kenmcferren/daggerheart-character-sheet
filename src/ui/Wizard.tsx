@@ -16,8 +16,8 @@ const BODY: Record<string, (c: Ctx) => React.ReactNode> = {
   connections: ConnectionsStep,
 }
 
-export function Wizard({ ch, setup, update, saveStatus, onHome, opened, reviewExtra }: {
-  ch: Character; setup: CreationSetup; update: Ctx['update']; saveStatus: string; onHome: () => void; opened: boolean
+export function Wizard({ ch, setup, update, onHome, opened, reviewExtra }: {
+  ch: Character; setup: CreationSetup; update: Ctx['update']; onHome: () => void; opened: boolean
   /** Shown under Review (the character's ships panel). */
   reviewExtra?: ReactNode
 }) {
@@ -39,11 +39,6 @@ export function Wizard({ ch, setup, update, saveStatus, onHome, opened, reviewEx
 
   return (
     <div className="wizard">
-      <header className="bar">
-        <button type="button" onClick={onHome}>← Characters</button>
-        <strong>{ch.name || 'Unnamed character'}</strong>
-        <span className="status" aria-live="polite">{saveStatus}</span>
-      </header>
       <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={doneCount} aria-label="Creation progress">
         <div style={{ width: `${(doneCount / steps.length) * 100}%` }} />
       </div>
@@ -69,7 +64,7 @@ export function Wizard({ ch, setup, update, saveStatus, onHome, opened, reviewEx
           {cur.id === REVIEW ? <Review ctx={ctx} issues={issues} steps={steps} onJump={(id) => go(all.findIndex((s) => s.id === id))} onHome={onHome} extra={reviewExtra} />
             : cur.source ? <FrameStep {...ctx} step={cur} /> : BODY[cur.id](ctx)}
           {cur.id !== REVIEW && furthest >= at && <StepIssues issues={by(cur.id)} />}
-          <div className="nav">
+          <div className="nav step-nav">
             <button type="button" disabled={at === 0} onClick={() => go(at - 1)}>Back</button>
             {cur.id !== REVIEW && <button type="button" className="primary" disabled={!canNext} onClick={() => go(at + 1)}>{at === all.length - 2 ? 'Review' : 'Next'}</button>}
           </div>

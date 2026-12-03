@@ -20,7 +20,9 @@ function GroupBox({ name, members, supps, onChange }: { name: string; members: s
   )
 }
 
-export function Start({ onStart, onOpen, onLevelUp, onOpenShip, onNewShip }: {
+/** The Characters tab (saved characters and ships, import) or the Create tab (new character, new ship). */
+export function Start({ section, onStart, onOpen, onLevelUp, onOpenShip, onNewShip, onCreate }: {
+  section: 'characters' | 'create'; onCreate: () => void
   onStart: (supplements: string[]) => void; onOpen: (c: Character) => void; onLevelUp: (c: Character) => void
   onOpenShip: (s: Ship) => void; onNewShip: (role: ShipRole) => void
 }) {
@@ -65,11 +67,10 @@ export function Start({ onStart, onOpen, onLevelUp, onOpenShip, onNewShip }: {
 
   return (
     <div className="start">
-      <h1>Daggerheart character creator</h1>
-      <p className="hint">Guided character creation from the SRD. Your characters are saved on this device.</p>
-
+      {section === 'create' && <>
       <section className="panel">
         <h2>New character</h2>
+        <p className="hint">Guided character creation from the SRD. Your characters are saved on this device.</p>
         <fieldset>
           <legend>Campaign options (optional)</legend>
           {supplements.filter((s) => !s.group).map((s) => (
@@ -104,11 +105,12 @@ export function Start({ onStart, onOpen, onLevelUp, onOpenShip, onNewShip }: {
           <button type="button" className="primary" onClick={() => onNewShip('hub')}>New Hub Ship</button>
         </div>
       </section>
+      </>}
 
-      <section className="panel">
-        <h2>Saved characters</h2>
+      {section === 'characters' && <section className="panel">
+        <div className="panel-head"><h2>Saved characters</h2><button type="button" className="primary" onClick={onCreate}>+ New</button></div>
         {msg && <p className="issues" role="alert">{msg}</p>}
-        {saved.length === 0 && <p className="hint">None yet.</p>}
+        {saved.length === 0 && <p className="hint">None yet. Your characters are saved on this device.</p>}
         <ul className="saved">
           {saved.map(({ latest: c, versionCount }) => (
             <li key={c.lineageId}>
@@ -134,7 +136,7 @@ export function Start({ onStart, onOpen, onLevelUp, onOpenShip, onNewShip }: {
         </ul>
         {corrupt.length > 0 && <p className="hint">{corrupt.length} saved record(s) could not be read and were skipped.</p>}
         <label className="file">Import a character or ship JSON file<input type="file" accept="application/json,.json" onChange={(e) => void importFile(e.target.files?.[0])} /></label>
-      </section>
+      </section>}
     </div>
   )
 }

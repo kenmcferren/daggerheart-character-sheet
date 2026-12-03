@@ -13,7 +13,7 @@ import { PdfPreview } from './PdfPreview'
 import { Versions } from './Versions'
 
 /** A saved character above level 1: what was gained at each level, all saved versions, and the way to level up again. */
-export function CharacterView({ ch: saved, onLevelUp, onOpen, onHome, extra }: { ch: Character; onLevelUp: (c: Character) => void; onOpen: (c: Character) => void; onHome: () => void; extra?: React.ReactNode }) {
+export function CharacterView({ ch: saved, onLevelUp, onOpen, extra }: { ch: Character; onLevelUp: (c: Character) => void; onOpen: (c: Character) => void; extra?: React.ReactNode }) {
   const [ch, setCh] = useState<Character>(() => normalize(saved))
   const [editingGear, setEditingGear] = useState(false)
   const setup = useMemo(() => setupOf(ch), [ch.sources])
@@ -38,13 +38,8 @@ export function CharacterView({ ch: saved, onLevelUp, onOpen, onHome, extra }: {
 
   return (
     <div className="wizard">
-      <header className="bar">
-        <button type="button" onClick={onHome}>← Characters</button>
-        <strong>{ch.name || 'Unnamed character'}</strong>
-        <span className="status">{cls} · level {ch.level}</span>
-      </header>
       <section className="panel">
-        <h2>Level {ch.level}</h2>
+        <h2>Level {ch.level}{cls ? ` ${cls}` : ''}</h2>
         <p className="hint">Proficiency {progress.proficiency}. Extra Hit Point slots {progress.hitPointSlots}, Stress slots {progress.stressSlots}, Evasion +{progress.evasionBonus}. The printable sheet at this level comes in a later step.</p>
         <button type="button" className="primary" disabled={ch.level >= MAX_LEVEL} onClick={() => onLevelUp(ch)}>{ch.level >= MAX_LEVEL ? 'Highest level reached' : `Level up to ${ch.level + 1}`}</button>{' '}
         <button type="button" onClick={() => freshImport(async () => (await import('../pdf/browser')).downloadSheet(ch, setupOf(ch)))}>Make PDF</button>{' '}

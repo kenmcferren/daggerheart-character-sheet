@@ -15,7 +15,7 @@ const STEPS: { id: ShipStep | 'review'; title: string }[] = [
   { id: 'configuration', title: 'Configuration' },
   { id: 'traits', title: 'Traits' },
   { id: 'frame', title: 'Frame' },
-  { id: 'domains', title: 'Domains' },
+  { id: 'domains', title: 'Choose Your Ship Archetype' },
   { id: 'cards', title: 'Domain cards' },
   { id: 'hull', title: 'Hull Points' },
   { id: 'name', title: 'Name and pilot' },
@@ -28,7 +28,7 @@ const sign = (n: number) => `${n >= 0 ? '+' : ''}${n}`
 export type ShipUpdate = (fn: (s: Ship) => void) => void
 
 /** Ship creation, one step per rule in the Creating a Ship section, then a review. A reopened ship lands on Review. */
-export function ShipWizard({ ship, update, saveStatus, onHome, opened }: { ship: Ship; update: ShipUpdate; saveStatus: string; onHome: () => void; opened: boolean }) {
+export function ShipWizard({ ship, update, onHome, opened }: { ship: Ship; update: ShipUpdate; onHome: () => void; opened: boolean }) {
   const last = STEPS.length - 1
   const [at, setAt] = useState(opened ? last : 0)
   const [furthest, setFurthest] = useState(opened ? last : 0)
@@ -47,11 +47,6 @@ export function ShipWizard({ ship, update, saveStatus, onHome, opened }: { ship:
 
   return (
     <div className="wizard">
-      <header className="bar">
-        <button type="button" onClick={onHome}>← Back</button>
-        <strong>{ship.name || `Unnamed ${roleName(ship)}`}</strong>
-        <span className="status" aria-live="polite">{saveStatus}</span>
-      </header>
       <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={last} aria-valuenow={doneCount} aria-label="Ship creation progress">
         <div style={{ width: `${(doneCount / last) * 100}%` }} />
       </div>
@@ -77,7 +72,7 @@ export function ShipWizard({ ship, update, saveStatus, onHome, opened }: { ship:
           <h2>{cur.title}</h2>
           {cur.id === 'review' ? <ShipReview {...ctx} onJump={(id) => go(STEPS.findIndex((s) => s.id === id))} onHome={onHome} onRefit={() => setRefit(true)} /> : BODY[cur.id](ctx)}
           {cur.id !== 'review' && by(cur.id).length > 0 && <ul className="issues" role="alert">{by(cur.id).map((p, n) => <li key={n}>{p.message}</li>)}</ul>}
-          <div className="nav">
+          <div className="nav step-nav">
             <button type="button" disabled={at === 0} onClick={() => go(at - 1)}>Back</button>
             {cur.id !== 'review' && <button type="button" className="primary" disabled={by(cur.id).length > 0} onClick={() => go(at + 1)}>{at === last - 1 ? 'Review' : 'Next'}</button>}
           </div>
@@ -90,6 +85,41 @@ export function ShipWizard({ ship, update, saveStatus, onHome, opened }: { ship:
 
 type Pilot = { character: Character; name: string; traits: Character['traits'] }
 interface StepCtx { ship: Ship; update: ShipUpdate; pilot: Pilot | null; pilots: Character[] }
+
+/** Step 4: the six domains are filters; the player picks an archetype, which sets the ship's two domains. */
+function ArchetypeStep({ ship, update }: StepCtx) {
+  const [filter, setFilter] = useState<string[]>([])
+  const arch = archetypeOf(R, ship)
+  const dn = (id: string) => R.domains.find((x) => x.id === id)?.name ?? id
+  const all = R.archetypes ?? []
+  const shown = all.filter((a) => filter.every((f) => a.domains.includes(f)))
+  const toggle = (id: string) => setFilter((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id].slice(-R.build.domains)))
+  const pick = (a: (typeof all)[number]) => update((s) => {
+    s.choices.domainIds = [...a.domains]
+    s.choices.cardIds = s.choices.cardIds.filter((c) => a.domains.includes(R.cards.find((x) => x.id === c)?.domain ?? ''))
+  })
+  return (
+    <>
+      <p className="hint">Pick your ship's archetype. Each archetype is a pair of domains, and you take cards from those two domains. Use the domains as filters to narrow the list. Changing archetype drops cards from domains you no longer have.</p>
+      <h3>Filter by domain</h3>
+      <div className="grid">
+        {R.domains.map((d) => (
+          <Choice key={d.id} title={d.name} meta={d.focus} selected={filter.includes(d.id)} onPick={() => toggle(d.id)}>
+            <p className="domain-blurb">{d.description}</p>
+          </Choice>
+        ))}
+      </div>
+      <h3>Ship archetypes <span className="hint">({shown.length} of {all.length}{filter.length ? ` with ${filter.map(dn).join(' + ')}` : ''})</span></h3>
+      <div className="grid">
+        {shown.map((a) => (
+          <Choice key={a.id} title={a.name} meta={a.domains.map(dn).join(' + ')} selected={arch?.id === a.id} onPick={() => pick(a)}>
+            <ul>{a.features.map((f, i) => <li key={i}>{f.replace(/\*/g, '')}</li>)}</ul>
+          </Choice>
+        ))}
+      </div>
+    </>
+  )
+}
 
 const BODY: Record<ShipStep, (c: StepCtx) => React.ReactNode> = {
   configuration: ({ ship, update }) => (
@@ -137,33 +167,7 @@ const BODY: Record<ShipStep, (c: StepCtx) => React.ReactNode> = {
       </div>
     </>
   ),
-  domains: ({ ship, update }) => {
-    const chosen = ship.choices.domainIds
-    const arch = archetypeOf(R, ship)
-    const toggle = (id: string) => update((s) => {
-      const d = s.choices.domainIds
-      s.choices.domainIds = d.includes(id) ? d.filter((x) => x !== id) : [...d, id].slice(-R.build.domains)
-      s.choices.cardIds = s.choices.cardIds.filter((c) => s.choices.domainIds.includes(R.cards.find((x) => x.id === c)?.domain ?? ''))
-    })
-    return (
-      <>
-        <p className="hint">Choose {R.build.domains} domains ({chosen.length} chosen). Changing a domain drops its cards.</p>
-        <div className="grid">
-          {R.domains.map((d) => (
-            <Choice key={d.id} title={d.name} meta={d.focus} selected={chosen.includes(d.id)} onPick={() => toggle(d.id)}>
-              <p className="domain-blurb">{d.description}</p>
-            </Choice>
-          ))}
-        </div>
-        {arch && (
-          <section className="panel">
-            <h3>Archetype: {arch.name}</h3>
-            <ul>{arch.features.map((f, i) => <li key={i}>{f.replace(/\*/g, '')}</li>)}</ul>
-          </section>
-        )}
-      </>
-    )
-  },
+  domains: (c) => <ArchetypeStep {...c} />,
   cards: ({ ship, update }) => {
     const cfg = shipConfiguration(R, ship)
     const n = cardsPerSystem(R, ship)
