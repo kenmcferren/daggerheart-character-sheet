@@ -164,6 +164,7 @@ details.cat > summary + * { margin-top: 6px; }
 .frame-tabs a:hover { color: var(--text); }
 .frame-tabs a.on { color: var(--accent); border-bottom-color: var(--accent); }
 .frame-tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.frame-tabs-bottom { display: none; }
 .frame-icon { display: grid; place-items: center; }
 .frame-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .frame-status { margin-left: auto; color: var(--muted); font-size: 14px; white-space: nowrap; }
@@ -173,11 +174,13 @@ details.cat > summary + * { margin-top: 6px; }
   :root { --tabbar-h: calc(62px + env(safe-area-inset-bottom)); }
   .frame-head { gap: 10px; padding: 0 12px; min-height: 52px; }
   .frame-status { font-size: 13px; }
-  .frame-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; gap: 0; box-sizing: border-box; height: var(--tabbar-h); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--border); }
-  .frame-tabs a { flex-direction: column; gap: 2px; padding: 2px 0; font-size: 12px; border: 0; }
-  .frame-tabs a .frame-icon { padding: 3px 18px; border-radius: 14px; }
-  .frame-tabs a.on { font-weight: 600; }
-  .frame-tabs a.on .frame-icon { background: var(--accent-bg); }
+  .frame-tabs-top { display: none; }
+  /* Own compositor layer so the bar stays put during momentum scrolling and address-bar resizes. */
+  .frame-tabs-bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; transform: translateZ(0); will-change: transform; backface-visibility: hidden; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; gap: 0; box-sizing: border-box; height: var(--tabbar-h); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--border); }
+  .frame-tabs-bottom a { flex-direction: column; gap: 2px; padding: 2px 0; font-size: 12px; border: 0; }
+  .frame-tabs-bottom a .frame-icon { padding: 3px 18px; border-radius: 14px; }
+  .frame-tabs-bottom a.on { font-weight: 600; }
+  .frame-tabs-bottom a.on .frame-icon { background: var(--accent-bg); }
   body { padding-bottom: calc(var(--tabbar-h) + 8px); }
   /* Wizard Back/Next ride just above the tab bar (owner, Series 17 step 3). */
   .step-nav { position: sticky; bottom: var(--tabbar-h); z-index: 30; margin: 16px -12px 0; padding: 10px 12px; background: var(--bg); border-top: 1px solid var(--border); }

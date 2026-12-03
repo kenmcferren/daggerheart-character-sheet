@@ -13,23 +13,29 @@ const TABS: { tab: Tab; name: string; route: Route; icon: ReactNode }[] = [
 ]
 
 export function Frame({ tab, title, kicker, status, children }: { tab: Tab; title: string; kicker?: string; status?: string; children: ReactNode }) {
+  // Two copies, one shown per width: the phone bar lives outside the sticky header, because a fixed bar
+  // nested in a sticky element stutters while scrolling on mobile browsers.
+  const tabs = (where: string) => (
+    <nav className={`frame-tabs ${where}`} aria-label="Sections">
+      {TABS.map((t) => (
+        <a key={t.tab} href={formatRoute(t.route)} className={t.tab === tab ? 'on' : undefined} aria-current={t.tab === tab ? 'page' : undefined}
+          onClick={(e) => { e.preventDefault(); go(t.route) }}>
+          <span className="frame-icon"><svg viewBox="0 0 24 24" aria-hidden>{t.icon}</svg></span>{t.name}
+        </a>
+      ))}
+    </nav>
+  )
   return (
     <div className="frame">
       <header className="frame-head">
         <div className="frame-title">{kicker && <small>{kicker}</small>}<span>{title}</span></div>
-        <nav className="frame-tabs" aria-label="Sections">
-          {TABS.map((t) => (
-            <a key={t.tab} href={formatRoute(t.route)} className={t.tab === tab ? 'on' : undefined} aria-current={t.tab === tab ? 'page' : undefined}
-              onClick={(e) => { e.preventDefault(); go(t.route) }}>
-              <span className="frame-icon"><svg viewBox="0 0 24 24" aria-hidden>{t.icon}</svg></span>{t.name}
-            </a>
-          ))}
-        </nav>
+        {tabs('frame-tabs-top')}
         <span className="frame-status" aria-live="polite">{status}</span>
         <InstallButton />
         <ThemeToggle />
       </header>
       <main className="frame-main">{children}</main>
+      {tabs('frame-tabs-bottom')}
     </div>
   )
 }
