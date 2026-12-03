@@ -176,30 +176,30 @@ rules.[s3] character rules.weapon rules: two-handed alone, or one-handed pair; n
 sample-packs.[s1] Sample packs end to end.a character built from pack ids resolves back against the registry,0
 sample-packs.[s1] Sample packs end to end.extension overrides core content and tags its source,0
 sample-packs.[s1] Sample packs end to end.load through the same loader as any pack,0
-save-library.[s18] Character library records.a character without a record reads as not archived with no gear, and reading writes nothing,1
-save-library.[s18] Character library records.archive and gear edits make the record on first need and keep each other,1
-save-library.[s18] Character library records.character and ship lists never see the library records,1
-save-library.[s18] Character library records.deleting a character deletes its record; other characters keep theirs,1
-save-library.[s18] Character library records.lists every record and reports corrupt ones without failing,1
-save-library.[s18] Character library records.rejects malformed records and gear, and refuses to save them,1
-save-library.[s18] Duplicate.a character without gear copies without a library record,1
-save-library.[s18] Duplicate.copies a ship unlinked and not archived, keeping its build,1
-save-library.[s18] Duplicate.copies every level with new ids and lineage, rewires parent links, copies gear, leaves the original alone,1
-save-library.[s18] Gear.gear never gets saved into a version,1
-save-library.[s18] Gear.gold on the sheet: 10 handfuls make a bag, 10 bags a chest, capped at the shapes printed,1
-save-library.[s18] Gear.picks from the creator picker come back as armor and equipped weapons; carried weapons stay unless now equipped,1
-save-library.[s18] Gear.the first edit starts from the creator picks: same kit lines, same currency,1
-save-library.[s18] Gear.the sheet prints the gear: equipped gear sets the stats, carried weapons and counts go in the kit, used-up items drop out,1
-save-library.[s18] Keep storage.asks the browser once, and not at all when storage is already kept,1
-save-library.[s18] Keep storage.reports a refusal, a missing API and an error without throwing,1
-save-library.[s18] Library files.a bad file is refused whole, naming the item with the problem,1
-save-library.[s18] Library files.clashes are found by character, by a shared level id, and by ship id,1
-save-library.[s18] Library files.into an empty library everything is added as it is, links kept,1
-save-library.[s18] Library files.Keep both saves copies with new ids, and ships in the file follow their pilot,1
-save-library.[s18] Library files.older one-item files still import, as a one-item library,1
-save-library.[s18] Library files.one character: every level, its gear and its linked ships; everything: all of it, in a file that reads back,1
-save-library.[s18] Library files.Replace swaps every saved level for the file's; Skip and no answer leave the saved one alone,1
-save-library.[s18] Ship archive flag.older ship saves without the flag still load; archive and restore keep everything else,1
+save-library.[s18] Character library records.a character without a record reads as not archived with no gear, and reading writes nothing,0
+save-library.[s18] Character library records.archive and gear edits make the record on first need and keep each other,0
+save-library.[s18] Character library records.character and ship lists never see the library records,0
+save-library.[s18] Character library records.deleting a character deletes its record; other characters keep theirs,0
+save-library.[s18] Character library records.lists every record and reports corrupt ones without failing,0
+save-library.[s18] Character library records.rejects malformed records and gear, and refuses to save them,0
+save-library.[s18] Duplicate.a character without gear copies without a library record,0
+save-library.[s18] Duplicate.copies a ship unlinked and not archived, keeping its build,0
+save-library.[s18] Duplicate.copies every level with new ids and lineage, rewires parent links, copies gear, leaves the original alone,0
+save-library.[s18] Gear.gear never gets saved into a version,0
+save-library.[s18] Gear.gold on the sheet: 10 handfuls make a bag, 10 bags a chest, capped at the shapes printed,0
+save-library.[s18] Gear.picks from the creator picker come back as armor and equipped weapons; carried weapons stay unless now equipped,0
+save-library.[s18] Gear.the first edit starts from the creator picks: same kit lines, same currency,0
+save-library.[s18] Gear.the sheet prints the gear: equipped gear sets the stats, carried weapons and counts go in the kit, used-up items drop out,0
+save-library.[s18] Keep storage.asks the browser once, and not at all when storage is already kept,0
+save-library.[s18] Keep storage.reports a refusal, a missing API and an error without throwing,0
+save-library.[s18] Library files.a bad file is refused whole, naming the item with the problem,0
+save-library.[s18] Library files.clashes are found by character, by a shared level id, and by ship id,0
+save-library.[s18] Library files.into an empty library everything is added as it is, links kept,0
+save-library.[s18] Library files.Keep both saves copies with new ids, and ships in the file follow their pilot,0
+save-library.[s18] Library files.older one-item files still import, as a one-item library,0
+save-library.[s18] Library files.one character: every level, its gear and its linked ships; everything: all of it, in a file that reads back,0
+save-library.[s18] Library files.Replace swaps every saved level for the file's; Skip and no answer leave the saved one alone,0
+save-library.[s18] Ship archive flag.older ship saves without the flag still load; archive and restore keep everything else,0
 sheet-levelup.[s5] sheet at level N.a level 1 character is unchanged: same numbers as deriveStats,0
 sheet-levelup.[s5] sheet at level N.assassin poisons print on the domain card sheet before any card; only the ones known at the subclass rank,0
 sheet-levelup.[s5] sheet at level N.beastbound ranger: companion block numbers follow the options taken,0
