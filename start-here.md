@@ -12,5 +12,5 @@ Daggerheart guided character creation/level-up website, now an installable web a
 - Rules reference: `node scripts/rules-reference/build-rules-reference.mjs` writes `Docs/exports/rules-reference.html` (SRD Markdown + live Starheart pack + ship prose from `v-final.md`). Rerun after data edits.
 
 ## Very next action
-- Plan the next app-version series when the owner is ready: (2) save library (portraits, duplicate/archive, file export/import, gear and ships as separate saved items; settle the save format before the tracker). Outline in `long-term-to-do.md`.
+- Series 18 (save library): steps 1-5 done (`Docs/save-format.md`, `src/engine/library.ts`, `gear.ts`, `duplicate.ts`, `libraryFile.ts`, `src/ui/GearPanel.tsx`); next is step 6, tests and the owner's live check.
 - Still open from Series 17's live check: install and airplane-mode use on a real device (long-term "Live checks never done").

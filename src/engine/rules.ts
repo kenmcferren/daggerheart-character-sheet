@@ -1,6 +1,7 @@
 import { TRAITS, creationOf, type Character, type Creation } from './character'
 import { CONSUMABLE_LABEL, type CreationSetup, type FrameOp } from './creation'
 import type { Entry } from './packs'
+import { itemLine, type Gear, type GearItem } from './library'
 import { cardTypeProblem, classList, startingCardRule } from './classCards'
 
 /** SRD Character Creation step 3: assign +2, +1, +1, +0, +0, -1 to the six traits in any order. */
@@ -243,6 +244,42 @@ export interface DerivedStats {
   trackers: Tracker[]
 }
 
+/** The frame's currency (Tech credits) or a handful of gold. */
+export function startingCurrency(setup: CreationSetup): { name: string; amount: number } {
+  const res = setup.ops.find((o: FrameOp) => o.op === 'set-resource' && o.resource === 'currency')
+  return res ? { name: String(res.name), amount: Number(res.start) } : { name: 'Gold (handfuls)', amount: 1 }
+}
+
+/** Everything the creator's picks put in the starting kit, except currency, as gear items. */
+export function startingItems(ch: Character, setup: CreationSetup): GearItem[] {
+  const cr = creationOf(ch)
+  const items: GearItem[] = [{ name: 'A torch', qty: 1 }, { name: '50 feet of rope', qty: 1 }, { name: 'Basic supplies', qty: 1 }]
+  const stims = [cr.potion, cr.potion2].map((id) => setup.startingStims.find((s) => s.id === id)).filter((s) => s !== undefined)
+  if (stims.length) for (const stim of stims) items.push({ name: stim.name, qty: 1, entryId: stim.id, rules: stim.rules })
+  else if (cr.potion) items.push(cr.potion === 'health' ? { name: 'Minor Health Potion', qty: 1, rules: 'clear 1d4 Hit Points' } : { name: 'Minor Stamina Potion', qty: 1, rules: 'clear 1d4 Stress' })
+  for (const id of cr.consumables ?? []) {
+    const c = setup.consumables.find((x) => x.id === id)
+    if (c) items.push({ name: c.name, qty: 1, entryId: c.id, rules: `${CONSUMABLE_LABEL[c.type] ?? c.type} ${c.number}: ${c.rules}` })
+  }
+  if (cr.classItem.trim()) items.push({ name: cr.classItem.trim(), qty: 1 })
+  for (const o of setup.ops) if (o.op === 'grant') items.push({ name: String(o.item), qty: 1 })
+  return items
+}
+
+/** The creator's kit lines: starting items with the currency as the fourth line. */
+function startKit(ch: Character, setup: CreationSetup, currency: { name: string; amount: number }): string[] {
+  const lines = startingItems(ch, setup).map(itemLine)
+  lines.splice(3, 0, currency.name === 'Gold (handfuls)' ? 'A handful of gold' : `${currency.amount} ${currency.name}`)
+  return lines
+}
+
+/** Library gear as kit lines: items still held, then weapons carried but not equipped. */
+function gearKit(gear: Gear, setup: CreationSetup): string[] {
+  const weapons = weaponPool(setup).entries
+  const carried = gear.weapons.filter((w) => !w.equipped).map((w) => `${(weapons.find((e) => e.id === w.entryId) as { name?: string } | undefined)?.name ?? w.entryId} (carried)`)
+  return [...gear.items.filter((i) => i.qty > 0).map(itemLine), ...carried]
+}
+
 /** Starting numbers from the SRD, computed from choices. Missing choices fall back to 0/empty. */
 export function deriveStats(ch: Character, setup: CreationSetup): DerivedStats {
   const reg = setup.registry
@@ -251,18 +288,9 @@ export function deriveStats(ch: Character, setup: CreationSetup): DerivedStats {
   const cr = creationOf(ch)
   const tier = tierOf(ch.level)
 
-  const res = setup.ops.find((o: FrameOp) => o.op === 'set-resource' && o.resource === 'currency')
-  const currency = res ? { name: String(res.name), amount: Number(res.start) } : { name: 'Gold (handfuls)', amount: 1 }
-  const kit = ['A torch', '50 feet of rope', 'Basic supplies', currency.name === 'Gold (handfuls)' ? 'A handful of gold' : `${currency.amount} ${currency.name}`]
-  const stims = [cr.potion, cr.potion2].map((id) => setup.startingStims.find((s) => s.id === id)).filter((s) => s !== undefined)
-  if (stims.length) for (const stim of stims) kit.push(`${stim.name} (${stim.rules})`)
-  else if (cr.potion) kit.push(cr.potion === 'health' ? 'Minor Health Potion (clear 1d4 Hit Points)' : 'Minor Stamina Potion (clear 1d4 Stress)')
-  for (const id of cr.consumables ?? []) {
-    const c = setup.consumables.find((x) => x.id === id)
-    if (c) kit.push(`${c.name} (${CONSUMABLE_LABEL[c.type] ?? c.type} ${c.number}: ${c.rules})`)
-  }
-  if (cr.classItem.trim()) kit.push(cr.classItem.trim())
-  for (const o of setup.ops) if (o.op === 'grant') kit.push(String(o.item))
+  // Saved library gear (Series 18) replaces the creator's kit and currency once it exists.
+  const currency = ch.gear ? ch.gear.currency : startingCurrency(setup)
+  const kit = ch.gear ? gearKit(ch.gear, setup) : startKit(ch, setup, currency)
 
   const trackers: Tracker[] = []
   for (const o of setup.ops) {

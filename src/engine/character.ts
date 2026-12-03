@@ -1,3 +1,5 @@
+import type { Gear } from './library'
+
 export const CHARACTER_SCHEMA_VERSION = 2
 
 export const TRAITS = ['agility', 'strength', 'finesse', 'instinct', 'presence', 'knowledge'] as const
@@ -74,6 +76,8 @@ export interface Character {
   /** Wizard answers that are not plain pack-entry ids. Optional so older saves still load; see creationOf(). */
   creation?: Creation
   notes: string
+  /** Display only, never saved: the character's library gear (Series 18), set by withGear() so the sheet prints it. */
+  gear?: Gear
 }
 
 export interface Creation {

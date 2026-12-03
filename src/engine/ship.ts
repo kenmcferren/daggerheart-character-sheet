@@ -72,6 +72,8 @@ export interface Ship {
   size: number
   /** Linked character (lineage id): the ship's owner and default pilot, whose traits print on the ship page. Null = no link (a Hub Ship opened on its own). */
   characterLineageId: string | null
+  /** Hidden from the lists, kept in the Archived section (Series 18). Missing = false. */
+  archived?: boolean
   sources: { enabledPacks: string[]; supplementIds: string[] }
   choices: {
     configurationId: string | null
@@ -121,6 +123,7 @@ export function validateShip(input: unknown): Ship {
   if (input.id === '' || input.lineageId === '') errs.push('id and lineageId must not be empty')
   if (!isStrOrNull(input.parentId)) errs.push('parentId must be a string or null')
   if (!isStrOrNull(input.characterLineageId)) errs.push('characterLineageId must be a string or null')
+  if (input.archived !== undefined && typeof input.archived !== 'boolean') errs.push('archived must be true or false')
   if (input.role !== 'flier' && input.role !== 'hub') errs.push('role must be flier or hub')
   if (!Number.isInteger(input.size) || (input.size as number) < 1) errs.push('size must be a positive integer')
   const s = input.sources

@@ -10,14 +10,18 @@ import { buildCreation, type CreationSetup, type FrameEntry } from '../engine/cr
 import { CharacterStore, ShipStore } from '../engine/saves'
 import { newShip, shipRulesFrom, SHIP_FRAME_ID, type Ship, type ShipRole, type ShipRules } from '../engine/ship'
 import { idbStore } from '../engine/idbStore'
+import { LineageStore } from '../engine/library'
 import { creationOf, newCharacter, type Character } from '../engine/character'
 import { sheetView } from '../engine/sheetView'
+import { withGear } from '../engine/gear'
 
 /** Packs loaded at build time. Ids go into each saved character. */
 export const PACKS: unknown[] = [core, armaments, frames, everydayHeroArms, westernArms, monsterHuntingArms, starfinder, starfinderArms]
 export const PACK_IDS = (PACKS as { id: string }[]).map((p) => p.id)
 
 export const store = new CharacterStore(idbStore)
+/** Per-character library records: gear and the archived flag (Series 18). */
+export const lineageStore = new LineageStore(idbStore)
 
 export const setupFor = (frame: string | null | undefined, supplements: string[] = []): CreationSetup =>
   buildCreation(PACKS, { frame: frame || undefined, supplements })
@@ -45,6 +49,8 @@ export const normalize = (c: Character): Character => ({ ...c, creation: creatio
 
 /** Starheart ships (Series 14): saved beside characters; rules from the Starheart Ships supplement. */
 export const shipStore = new ShipStore(idbStore)
+/** Every store, for library export and import (Series 18). */
+export const libraryStores = { chars: store, lineages: lineageStore, ships: shipStore }
 export const SHIP_RULES: ShipRules = (() => {
   const r = shipRulesFrom(setupFor(null).registry)
   if (!r) throw new Error('Starheart Ships rules are missing from the loaded packs')
@@ -70,7 +76,8 @@ export async function pilotOf(lineageId: string | null): Promise<{ character: Ch
   const c = lineageId ? await latestOf(lineageId) : null
   if (!c) return null
   let traits = c.traits, proficiency: number | undefined
-  try { const v = sheetView(c, setupOf(c)); traits = v.traits; proficiency = v.stats.proficiency } catch { /* an unfinished character: base traits */ }
+  const geared = withGear(c, (await lineageStore.load(c.lineageId).catch(() => null))?.gear)
+  try { const v = sheetView(geared, setupOf(c)); traits = v.traits; proficiency = v.stats.proficiency } catch { /* an unfinished character: base traits */ }
   return { character: c, name: c.name, traits, proficiency }
 }
 

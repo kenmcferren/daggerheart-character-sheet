@@ -1,5 +1,6 @@
 import { validateCharacter, CharacterError, type Character } from './character'
 import { validateShip, type Ship } from './ship'
+import { LINEAGE_PREFIX } from './library'
 
 /** Minimal async key-value contract; idb-keyval in the browser, a Map in tests. */
 export interface KeyValueStore {
@@ -22,7 +23,8 @@ export class CharacterStore {
 
   /** Validates, stamps updatedAt, stores. Returns the stored record. */
   async save(c: Character): Promise<Character> {
-    const rec = validateCharacter({ ...c, updatedAt: this.now() })
+    const { gear: _display, ...plain } = c // gear lives on the library record, never in a version
+    const rec = validateCharacter({ ...plain, updatedAt: this.now() })
     await this.kv.set(PREFIX + rec.id, rec)
     return rec
   }
@@ -65,9 +67,10 @@ export class CharacterStore {
     return [...by.values()].map((vs) => ({ latest: vs[0], versionCount: vs.length }))
   }
 
-  /** Deletes every version of a character. */
+  /** Deletes every version of a character and its library record (gear, archived flag). */
   async removeLineage(lineageId: string): Promise<void> {
     for (const v of await this.versionsOf(lineageId)) await this.remove(v.id)
+    await this.kv.del(LINEAGE_PREFIX + lineageId)
   }
 }
 
@@ -123,6 +126,13 @@ export class ShipStore {
     const s = await this.load(shipId)
     if (!s) throw new Error(`No ship "${shipId}"`)
     return this.save({ ...s, characterLineageId })
+  }
+
+  /** Archive hides the ship from the lists (Series 18); it stays saved and can be restored. */
+  async setArchived(shipId: string, archived: boolean): Promise<Ship> {
+    const s = await this.load(shipId)
+    if (!s) throw new Error(`No ship "${shipId}"`)
+    return this.save({ ...s, archived })
   }
 
   /** When a character is deleted its ships stay, unlinked. Returns how many were unlinked. */

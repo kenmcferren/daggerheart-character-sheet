@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { lineageStore } from './data'
 import { TRAITS, type Trait } from '../engine/character'
 import { TRAIT_MODIFIERS, ancestryList, communityList, secondarySlots, armorPool, deriveStats, frameChoiceDefs, weaponPool, weaponLoad, handsAvailable, ancestryFeatures, tierOf, type AugmentDef, type AugmentState, installedCount as installsOf } from '../engine/rules'
 import { CONSUMABLE_LABEL, type WizardStep } from '../engine/creation'
@@ -296,11 +297,25 @@ function ConsumablesPicker({ cr, setup, update }: Ctx) {
   )
 }
 
+/** Once gear was edited on the character page (Series 18), picks here no longer print; offer to go back to them. */
+function GearResetNote({ lineageId }: { lineageId: string }) {
+  const [edited, setEdited] = useState(false)
+  useEffect(() => { void lineageStore.load(lineageId).then((r) => setEdited(!!r?.gear)).catch(() => {}) }, [lineageId])
+  if (!edited) return null
+  return (
+    <div className="panel warn">
+      <p>This character's gear was edited on the character page, so the sheet prints that gear, not the picks below.</p>
+      <button type="button" onClick={async () => { if (confirm('Reset gear to the picks on this step? Gear edits made on the character page are lost.')) { await lineageStore.setGear(lineageId, null); setEdited(false) } }}>Reset gear to these picks</button>
+    </div>
+  )
+}
+
 export function EquipmentStep(ctx: Ctx) {
   const { ch, cr, setup, update } = ctx
   const cls: A = ch.choices.classId ? setup.registry.classes.get(ch.choices.classId) : null
   return (
     <>
+      <GearResetNote lineageId={ch.lineageId} />
       <GearPicker {...ctx} />
       {setup.startingStims.length > 0 && (['potion', 'potion2'] as const).map((k, n) => (
         <Section key={k} title={n === 0 ? 'Starting stim (first of two)' : 'Starting stim (second of two)'}>
