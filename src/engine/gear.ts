@@ -1,6 +1,7 @@
 import type { Character } from './character'
 import type { CreationSetup } from './creation'
 import type { Gear } from './library'
+import type { ConsumableChoice } from './rules'
 import { armorPool, startingCurrency, startingItems, weaponPool } from './rules'
 
 /**
@@ -41,4 +42,14 @@ export function gearFromPicks(gear: Gear, equipmentIds: string[], setup: Creatio
     armorId: equipmentIds.find((id) => armorIds.has(id)) ?? null,
     weapons: [...equipped.map((entryId) => ({ entryId, equipped: true })), ...gear.weapons.filter((w) => !w.equipped && !equipped.includes(w.entryId))],
   }
+}
+
+/**
+ * Adds one of a pack consumable to the inventory (Series 20): a second pick raises the count. A hand-typed item of the
+ * same name (the creator's Minor Health Potion) becomes the pack item, so its rules come from the pack.
+ */
+export function addConsumable(gear: Gear, c: ConsumableChoice): void {
+  const same = gear.items.find((i) => i.entryId === c.id) ?? gear.items.find((i) => !i.entryId && i.name.trim().toLowerCase() === c.name.toLowerCase())
+  if (same) Object.assign(same, { name: c.name, qty: same.qty + 1, entryId: c.id, rules: c.rules })
+  else gear.items.push({ name: c.name, qty: 1, entryId: c.id, rules: c.rules })
 }

@@ -13,5 +13,6 @@ Daggerheart guided character creation/level-up website, now an installable web a
 - Wiki data: `node scripts/wiki/build-wiki.mjs` writes `src/wiki/wiki.json` (SRD Markdown + live Starheart pack + ship prose from `v-final.md`) and `src/wiki/links.json` (app names and game terms to wiki places; terms in `scripts/wiki/terms.json`). Rerun after SRD or pack edits; the `[s19]` wiki-data test fails while it is stale. The standalone `rules-reference.html` is retired.
 
 ## Very next action
-- Series 19 (rules wiki) planned in `Docs/plan.md`; steps 1-5 done (layout A; builder; Wiki tab; search; links into the wiki open a rule panel, `src/ui/WikiLink.tsx`; character page "Cards and features"); next is step 6 (owner live check, needs commit and push).
+- Series 19 (rules wiki) planned in `Docs/plan.md`; steps 1-5 done (layout A; builder; Wiki tab; search; links into the wiki open a rule panel, `src/ui/WikiLink.tsx`; character page "Cards and features"); step 6: live since 522880d, waiting on the owner phone and desktop check.
+- Series 20 (consumables in the gear dialog) steps 1-4 done, committed and pushed: `Docs/plan.md`. Next: the owner live check.
 - Still open from Series 17's live check: install and airplane-mode use on a real device (long-term "Live checks never done").

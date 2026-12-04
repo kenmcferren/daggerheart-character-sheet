@@ -35,6 +35,11 @@ class-extras.[s3] structured class extras.multiclassing is a level-up option ava
 class-extras.[s3] structured class extras.once-per-rest cards carry uses, usesPer and a one-circle tracker,0
 class-extras.[s3] structured class extras.ranger: companion data,0
 class-extras.[s3] structured class extras.structured entries are no longer duplicated as raw supplements,0
+consumables-gear.[s20] Consumables in the gear dialog.picking adds one, picking again raises the count, and the creator potion becomes the pack item; the gear still validates,1
+consumables-gear.[s20] Consumables in the gear dialog.standard game: the 120 SRD consumables in two sets, A to Z, plus frame additions such as Western Dynamite,1
+consumables-gear.[s20] Consumables in the gear dialog.Starheart Consumables on: the Starheart list by type, in roll order, numbered,1
+consumables-gear.[s20] Consumables in the gear dialog.the inventory prints held consumables on their own lines, rules read from the pack; plain items stay in the kit,1
+consumables-gear.[s20] Consumables in the gear dialog.the PDF prints each held consumable with its rules text, inside the margins,1
 consumables-page.[s14] consumables printout.sets all 120 consumables on two landscape pages, three fitted columns each,0
 core-pack.[s2] SRD core pack.carries no empty rules text,0
 core-pack.[s2] SRD core pack.every domain has 21 cards and every class has two domains,0

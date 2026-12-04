@@ -47,7 +47,7 @@ export interface Conflict {
   message: string
 }
 
-export interface ConsumableDef { id: string; type: string; number: number; name: string; rules: string }
+export interface ConsumableDef { id: string; type: string; number: number; name: string; rules: string; short?: string }
 
 /** Subsection order and heading for each consumable type. */
 export const CONSUMABLE_LABEL: Record<string, string> = { cypher: 'Cypher', gadget: 'Gadget', ordnance: 'Ordnance', stim: 'Stim' }

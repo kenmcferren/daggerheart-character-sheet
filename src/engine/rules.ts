@@ -1,7 +1,7 @@
 import { TRAITS, creationOf, type Character, type Creation } from './character'
-import { CONSUMABLE_LABEL, type CreationSetup, type FrameOp } from './creation'
+import { CONSUMABLE_LABEL, type ConsumableDef, type CreationSetup, type FrameOp } from './creation'
 import type { Entry } from './packs'
-import { itemLine, type Gear, type GearItem } from './library'
+import { itemLine, type GearItem } from './library'
 import { cardTypeProblem, classList, startingCardRule } from './classCards'
 
 /** SRD Character Creation step 3: assign +2, +1, +1, +0, +0, -1 to the six traits in any order. */
@@ -240,6 +240,8 @@ export interface DerivedStats {
   armorScore: number
   currency: { name: string; amount: number }
   kit: string[]
+  /** The printed inventory (Series 20): kit lines without rules text, then each held item that has rules text, which prints on its own line (owner: rules next to the item). */
+  inventory: { plain: string[]; ruled: RuledItem[] }
   downtimeMoves: { id: string; name: string }[]
   trackers: Tracker[]
 }
@@ -266,18 +268,65 @@ export function startingItems(ch: Character, setup: CreationSetup): GearItem[] {
   return items
 }
 
-/** The creator's kit lines: starting items with the currency as the fourth line. */
-function startKit(ch: Character, setup: CreationSetup, currency: { name: string; amount: number }): string[] {
-  const lines = startingItems(ch, setup).map(itemLine)
-  lines.splice(3, 0, currency.name === 'Gold (handfuls)' ? 'A handful of gold' : `${currency.amount} ${currency.name}`)
-  return lines
+/** A consumable the gear dialog offers (Series 20): `label` is the option text, `group` its heading, `rules` what is stored on the item. */
+export interface ConsumableChoice { id: string; name: string; label: string; group: string; rules: string }
+
+const CONSUMABLE_SET: Record<string, string> = { core: 'Core set', 'hope-and-fear': 'Hope & Fear expansion' }
+
+/** Starheart consumables (type + roll number) keep their number in the rules line: "Cypher 2: ...". */
+const starheartRules = (c: ConsumableDef) => `${CONSUMABLE_LABEL[c.type] ?? c.type} ${c.number}: ${c.short ?? c.rules}`
+
+/**
+ * Consumables the gear dialog offers: the Starheart list when the Starheart Consumables option is on (by type, in roll order);
+ * otherwise the SRD consumables (core set, then the Hope & Fear expansion, A to Z) plus frame pool additions such as Western Dynamite.
+ */
+export function consumableChoices(setup: CreationSetup): ConsumableChoice[] {
+  if (setup.consumables.length) {
+    const order = Object.keys(CONSUMABLE_LABEL)
+    return [...setup.consumables]
+      .sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type) || a.number - b.number)
+      .map((c) => ({ id: c.id, name: c.name, label: `${c.number}. ${c.name}`, group: CONSUMABLE_LABEL[c.type] ?? c.type, rules: starheartRules(c) }))
+  }
+  const contribs = setup.pools.get('consumables') ?? []
+  const frames = [...(setup.frame ? [setup.frame] : []), ...setup.supplements]
+  const az = (a: Item, b: Item) => String(a.name).localeCompare(String(b.name))
+  const base = contribs[0]?.mode === 'replace' ? [] : baseTable(setup, 'consumable')
+  const sets = [...new Set(base.map((e) => String(e.expansion ?? 'core')))]
+  return [
+    ...sets.flatMap((set) => base.filter((e) => String(e.expansion ?? 'core') === set).sort(az)
+      .map((e) => ({ id: e.id, name: String(e.name), label: String(e.name), group: CONSUMABLE_SET[set] ?? set, rules: String(e.short ?? e.rules ?? '') }))),
+    ...contribs.flatMap((c) => (c.entries as Item[]).slice().sort(az)
+      .map((e) => ({ id: e.id, name: String(e.name), label: String(e.name), group: frames.find((f) => f.id === c.source)?.name ?? c.source, rules: String(e.short ?? e.rules ?? '') }))),
+  ]
 }
 
-/** Library gear as kit lines: items still held, then weapons carried but not equipped. */
-function gearKit(gear: Gear, setup: CreationSetup): string[] {
+/** A held item with rules text, as the inventory prints it: "Name (Tag) (x2): rules". */
+export interface RuledItem { name: string; qty: number; tag?: string; rules: string }
+
+/**
+ * An item's rules text, read from the pack when the item came from one (so condensed `short` wording lands without re-saving gear),
+ * else the text stored on the item.
+ */
+export function ruledItem(i: GearItem, setup: CreationSetup): RuledItem | null {
+  const id = i.entryId
+  const sh = id ? setup.consumables.find((c) => c.id === id) : undefined
+  if (sh) return { name: i.name, qty: i.qty, tag: `${CONSUMABLE_LABEL[sh.type] ?? sh.type} ${sh.number}`, rules: sh.short ?? sh.rules }
+  const e = id ? (setup.registry.equipment.get(id) as Item | undefined)
+    ?? (setup.pools.get('consumables') ?? []).flatMap((c) => c.entries as Item[]).find((x) => x.id === id) : undefined
+  const rules = e?.category === 'consumable' ? String(e.short ?? e.rules ?? '') : i.rules ?? ''
+  return rules.trim() ? { name: i.name, qty: i.qty, rules } : null
+}
+
+/** Kit lines for these items: the creator's kit puts the currency fourth; library gear adds weapons carried but not equipped. */
+function kitLines(items: GearItem[], ch: Character, setup: CreationSetup, currency: { name: string; amount: number }): string[] {
+  const lines = items.map(itemLine)
+  if (!ch.gear) {
+    lines.splice(3, 0, currency.name === 'Gold (handfuls)' ? 'A handful of gold' : `${currency.amount} ${currency.name}`)
+    return lines
+  }
   const weapons = weaponPool(setup).entries
-  const carried = gear.weapons.filter((w) => !w.equipped).map((w) => `${(weapons.find((e) => e.id === w.entryId) as { name?: string } | undefined)?.name ?? w.entryId} (carried)`)
-  return [...gear.items.filter((i) => i.qty > 0).map(itemLine), ...carried]
+  const carried = ch.gear.weapons.filter((w) => !w.equipped).map((w) => `${(weapons.find((e) => e.id === w.entryId) as { name?: string } | undefined)?.name ?? w.entryId} (carried)`)
+  return [...lines, ...carried]
 }
 
 /** Starting numbers from the SRD, computed from choices. Missing choices fall back to 0/empty. */
@@ -290,7 +339,10 @@ export function deriveStats(ch: Character, setup: CreationSetup): DerivedStats {
 
   // Saved library gear (Series 18) replaces the creator's kit and currency once it exists.
   const currency = ch.gear ? ch.gear.currency : startingCurrency(setup)
-  const kit = ch.gear ? gearKit(ch.gear, setup) : startKit(ch, setup, currency)
+  const held = ch.gear ? ch.gear.items.filter((i) => i.qty > 0) : startingItems(ch, setup)
+  const kit = kitLines(held, ch, setup, currency)
+  const ruled = held.map((i) => ruledItem(i, setup))
+  const inventory = { plain: kitLines(held.filter((_, n) => !ruled[n]), ch, setup, currency), ruled: ruled.filter((r) => r !== null) }
 
   const trackers: Tracker[] = []
   for (const o of setup.ops) {
@@ -318,6 +370,7 @@ export function deriveStats(ch: Character, setup: CreationSetup): DerivedStats {
     armorScore: (armor ? (armor.armorScore as number) : 0) + armorScoreBonus,
     currency,
     kit,
+    inventory,
     downtimeMoves: downtimeMoves(setup),
     trackers,
   }
