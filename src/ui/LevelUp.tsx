@@ -368,11 +368,11 @@ function AdvancementDetail({ a, opt, st, patch, level, from, reg, cls, cardChoic
               items={open.map(([id, rank]) => {
                 const sc = reg.subclasses.get(id) as any
                 const to = RANK_NAMES[rank]
-                return { id, title: sc.name, meta: `Next: ${to}`, details: (sc.features as any[]).filter((f) => f.level === to).map((f) => <Feature key={f.name} f={f} />) }
+                return { id, title: sc.name, meta: `Next: ${to}`, wiki: 'subclass' as const, details: (sc.features as any[]).filter((f) => f.level === to).map((f) => <Feature key={f.name} f={f} owner={sc.name} />) }
               })} />
           )}
           <p className="hint">You take the {next} card of {sub?.name}:</p>
-          {(sub?.features ?? []).filter((f: any) => f.level === next).map((f: any) => <Feature key={f.name} f={f} />)}
+          {(sub?.features ?? []).filter((f: any) => f.level === next).map((f: any) => <Feature key={f.name} f={f} owner={sub.name} />)}
         </div>
       )
     }
@@ -387,7 +387,7 @@ function AdvancementDetail({ a, opt, st, patch, level, from, reg, cls, cardChoic
           <h3>Additional class</h3>
           <PickGrid selected={m ? [m.classId] : []} onPick={(id) => set({ classId: id, domainId: '', subclassId: '' })}
             items={classList(setupOf(from)).filter((c) => c.id !== cls.id).map((c) => ({
-              id: c.id, title: c.name, meta: (c.domains as string[]).map(titleCase).join(' + '), details: (c.features as any[]).map((f) => <Feature key={f.name} f={f} />),
+              id: c.id, title: c.name, meta: (c.domains as string[]).map(titleCase).join(' + '), wiki: 'class' as const, details: (c.features as any[]).map((f) => <Feature key={f.name} f={f} owner={c.name} />),
             }))} />
           {target && (
             <>
@@ -395,7 +395,7 @@ function AdvancementDetail({ a, opt, st, patch, level, from, reg, cls, cardChoic
               <PickGrid selected={m!.domainId ? [m!.domainId] : []} onPick={(id) => set({ domainId: id })} items={(target.domains as string[]).map((d) => ({ id: d, title: titleCase(d) }))} />
               <h3>Foundation card from a subclass</h3>
               <PickGrid selected={m!.subclassId ? [m!.subclassId] : []} onPick={(id) => set({ subclassId: id })}
-                items={subs.map((s) => ({ id: s.id, title: s.name, details: (s.features as any[]).filter((f) => f.level === 'foundation').map((f) => <Feature key={f.name} f={f} />) }))} />
+                items={subs.map((s) => ({ id: s.id, title: s.name, wiki: 'subclass' as const, details: (s.features as any[]).filter((f) => f.level === 'foundation').map((f) => <Feature key={f.name} f={f} owner={s.name} />) }))} />
             </>
           )}
           {crossable.length > 1 && (

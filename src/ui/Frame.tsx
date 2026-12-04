@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { formatRoute, type Route, type Tab } from './routes'
 import { go } from './nav'
 import { ThemeToggle } from './ThemeToggle'
+import { WikiPeek } from './WikiLink'
 import { InstallButton } from './InstallButton'
 
 /** Frame option A (owner pick, Series 17): tabs sit in the header on desktop and in a bar along the bottom on phones. */
@@ -36,6 +37,7 @@ export function Frame({ tab, title, kicker, status, children }: { tab: Tab; titl
       </header>
       <main className="frame-main">{children}</main>
       {tabs('frame-tabs-bottom')}
+      <WikiPeek />
     </div>
   )
 }

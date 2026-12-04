@@ -12,6 +12,8 @@ import { download } from './util'
 import { freshImport } from './freshImport'
 import { PdfPreview } from './PdfPreview'
 import { Versions } from './Versions'
+import { WikiName } from './WikiLink'
+import { CharacterRules } from './CharacterRules'
 
 /** A saved character above level 1: what was gained at each level, all saved versions, and the way to level up again. */
 export function CharacterView({ ch: saved, onLevelUp, onOpen, extra }: { ch: Character; onLevelUp: (c: Character) => void; onOpen: (c: Character) => void; extra?: React.ReactNode }) {
@@ -39,7 +41,7 @@ export function CharacterView({ ch: saved, onLevelUp, onOpen, extra }: { ch: Cha
   return (
     <div className="wizard">
       <section className="panel">
-        <h2>Level {ch.level}{cls ? ` ${cls}` : ''}</h2>
+        <h2>Level {ch.level}{cls ? <> <WikiName kind="class" name={cls} /></> : ''}</h2>
         <p className="hint">Proficiency {progress.proficiency}. Extra Hit Point slots {progress.hitPointSlots}, Stress slots {progress.stressSlots}, Evasion +{progress.evasionBonus}. The printable sheet at this level comes in a later step.</p>
         <button type="button" className="primary" disabled={ch.level >= MAX_LEVEL} onClick={() => onLevelUp(ch)}>{ch.level >= MAX_LEVEL ? 'Highest level reached' : `Level up to ${ch.level + 1}`}</button>{' '}
         <button type="button" onClick={() => freshImport(async () => (await import('../pdf/browser')).downloadSheet(shown, setupOf(ch)))}>Make PDF</button>{' '}
@@ -48,6 +50,7 @@ export function CharacterView({ ch: saved, onLevelUp, onOpen, extra }: { ch: Cha
       <PdfPreview ch={shown} setup={setup} />
       {extra}
       <GearPanel ch={ch} setup={setup} updateVersion={update} onGear={setGear} />
+      <CharacterRules ch={ch} setup={setup} />
       <section className="panel">
         <h2>What was chosen, level by level</h2>
         {history.length === 0 && <p className="hint">Level 1 only: see the creation choices.</p>}

@@ -4,6 +4,8 @@ import {
   takeAdvancement, totalChecked, vaultCapacity, type AdvancementOption, type AdvancementTake, type Ship, type ShipCard, type System,
 } from '../engine/ship'
 import { Choice, Details } from './common'
+import { terms } from './WikiLink'
+import { Fragment } from 'react'
 import { SHIP_RULES as R } from './data'
 import { titleCase } from './util'
 
@@ -14,9 +16,12 @@ const cardOf = (id: string) => R.cards.find((c) => c.id === id)
 const ZERO_HP = { transport: 0, weapons: 0, science: 0, engineering: 0 }
 
 /** Ship card text with its print markup: **keywords and costs** bold, *card conditions* italic. */
+/** Ship card text: **bold** and *italic* as written, with its game terms linked to the wiki (each once). */
 export function CardText({ text }: { text: string }) {
   const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).filter(Boolean)
-  return <p>{parts.map((s, i) => (s.startsWith('**') ? <strong key={i}>{s.slice(2, -2)}</strong> : s.startsWith('*') ? <em key={i}>{s.slice(1, -1)}</em> : s))}</p>
+  const seen = new Set<string>()
+  return <p>{parts.map((s, i) => (s.startsWith('**') ? <strong key={i}>{terms(s.slice(2, -2), seen)}</strong>
+    : s.startsWith('*') ? <em key={i}>{s.slice(1, -1)}</em> : <Fragment key={i}>{terms(s, seen)}</Fragment>))}</p>
 }
 
 const gainText = (g: NonNullable<AdvancementOption['gains']>[number]) => [
@@ -134,7 +139,7 @@ export function ShipRefit({ ship, update, onClose }: { ship: Ship; update: Updat
         {vaultCards.map((c) => (
           <div key={c.id} className="feature">
             <strong>{c.name}</strong> <span className="meta-inline">· {sysName(c.system)} · {titleCase(c.domain)}</span>
-            <Details><CardText text={c.rules} /></Details>
+            <Details wiki={{ kind: 'card', name: c.name }}><CardText text={c.rules} /></Details>
             <button type="button" onClick={() => update((s) => { if (s.advancement) s.advancement.vaultCardIds = s.advancement.vaultCardIds.filter((x) => x !== c.id) })}>Remove from vault</button>
           </div>
         ))}
@@ -148,7 +153,7 @@ export function ShipRefit({ ship, update, onClose }: { ship: Ship; update: Updat
                 {cards.map((c) => (
                   <Choice key={c.id} title={c.name} meta={titleCase(c.domain)} selected={false} disabled={vaultCards.length >= cap}
                     onPick={() => { const r = addToVault(R, ship, c.id); if (!r.ok) setMsg(r.reason); else { setMsg(''); apply(() => r.ship) } }}>
-                    <Details><CardText text={c.rules} /></Details>
+                    <Details wiki={{ kind: 'card', name: c.name }}><CardText text={c.rules} /></Details>
                   </Choice>
                 ))}
               </div>

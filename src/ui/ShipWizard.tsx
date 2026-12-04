@@ -188,7 +188,7 @@ const BODY: Record<ShipStep, (c: StepCtx) => React.ReactNode> = {
                   const on = chosen.includes(c.id)
                   return (
                     <Choice key={c.id} title={c.name} meta={titleCase(c.domain)} selected={on} disabled={!on && (full || chosen.length >= R.build.cards)} onPick={() => toggle(c.id)}>
-                      <Details><CardText text={c.rules} /></Details>
+                      <Details wiki={{ kind: 'card', name: c.name }}><CardText text={c.rules} /></Details>
                     </Choice>
                   )
                 })}

@@ -10,8 +10,8 @@ Daggerheart guided character creation/level-up website, now an installable web a
 - Series 17 (app frame) archived 2026-12-03 (`Docs/archive/series-17.md`); its `[s17]` tests are set to skip. Hash routes in `src/ui/routes.ts` + `src/ui/nav.ts`, frame in `src/ui/Frame.tsx`, offline worker in `vite.config.ts`, app icons from `node scripts/app-icons/make-app-icons.mjs`. Test the built app offline with launch config `built` (`vite preview`).
 - Series 18 (save library) archived 2026-12-03 (`Docs/archive/series-18.md`); its `[s18]` tests are set to skip. Save format in `Docs/save-format.md`: one `lineage:<id>` record per character (gear, archived), library export/import in `src/engine/libraryFile.ts`.
 - Ship data: `scripts/srd-convert/starfinder/ships.json` (hand-edit; never rerun `make-ships-json.mjs --force`), then `node scripts/srd-convert/starfinder/mark-ship-cards.mjs` and `node scripts/srd-convert/build-starfinder-pack.mjs`.
-- Rules reference: `node scripts/rules-reference/build-rules-reference.mjs` writes `Docs/exports/rules-reference.html` (SRD Markdown + live Starheart pack + ship prose from `v-final.md`). Rerun after data edits.
+- Wiki data: `node scripts/wiki/build-wiki.mjs` writes `src/wiki/wiki.json` (SRD Markdown + live Starheart pack + ship prose from `v-final.md`) and `src/wiki/links.json` (app names and game terms to wiki places; terms in `scripts/wiki/terms.json`). Rerun after SRD or pack edits; the `[s19]` wiki-data test fails while it is stale. The standalone `rules-reference.html` is retired.
 
 ## Very next action
-- Plan the next app series from the long-term "App version" outline: (3) wiki or (4-5) play tracker. Owner picks.
+- Series 19 (rules wiki) planned in `Docs/plan.md`; steps 1-5 done (layout A; builder; Wiki tab; search; links into the wiki open a rule panel, `src/ui/WikiLink.tsx`; character page "Cards and features"); next is step 6 (owner live check, needs commit and push).
 - Still open from Series 17's live check: install and airplane-mode use on a real device (long-term "Live checks never done").

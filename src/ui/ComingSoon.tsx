@@ -1,16 +1,10 @@
-/** Placeholder tabs (Series 17 step 4). Each has a row in Docs/deferred-queue.md; replace when its series lands. */
+/** Placeholder tabs (Series 17 step 4; the wiki one was replaced in Series 19). Each has a row in Docs/deferred-queue.md; replace when its series lands. */
 const PLANNED = {
   tracker: {
     title: 'Play tracker',
     lead: 'Track a character at the table, on top of the saved sheet.',
     items: ['Mark Hit Points, Stress, Hope and Armor Slots', 'Gold, conditions and consumable counts', 'Short and long rests, loadout and vault swaps', 'Undo for every mark'],
     meanwhile: 'Until then, make a PDF from a character and track on paper.',
-  },
-  wiki: {
-    title: 'Rules wiki',
-    lead: 'Look up rules and content from the SRD and the enabled packs.',
-    items: ['Classes, ancestries, communities, domain cards and equipment', 'Search across everything', 'Keyword links between entries'],
-    meanwhile: 'Until then, the printed sheet carries the rules text for your own character.',
   },
 } as const
 

@@ -8,7 +8,9 @@
  *   #/create                         start a new character
  *   #/create/<id>                    the creation wizard for a level 1 character
  *   #/ships/<id>                     a ship
- *   #/tracker, #/wiki                later series
+ *   #/tracker                        later series
+ *   #/wiki                           rules wiki contents (Series 19)
+ *   #/wiki/<page>[/<section>]        a wiki page, optionally scrolled to one of its headings
  *
  * Anything unrecognised parses as #/characters.
  */
@@ -20,7 +22,7 @@ export type Route =
   | { kind: 'creating'; id: string }
   | { kind: 'ship'; id: string }
   | { kind: 'tracker' }
-  | { kind: 'wiki' }
+  | { kind: 'wiki'; page?: string; section?: string }
 
 export type Tab = 'characters' | 'create' | 'tracker' | 'wiki'
 
@@ -44,7 +46,8 @@ export function parseRoute(hash: string): Route {
     case 'tracker':
       return { kind: 'tracker' }
     case 'wiki':
-      return { kind: 'wiki' }
+      if (!id || parts.length > 3) return { kind: 'wiki' }
+      return sub ? { kind: 'wiki', page: id, section: sub } : { kind: 'wiki', page: id }
     default:
       return HOME
   }
@@ -60,7 +63,7 @@ export function formatRoute(r: Route): string {
     case 'creating': return `#/create/${e(r.id)}`
     case 'ship': return `#/ships/${e(r.id)}`
     case 'tracker': return '#/tracker'
-    case 'wiki': return '#/wiki'
+    case 'wiki': return r.page ? `#/wiki/${e(r.page)}${r.section ? `/${e(r.section)}` : ''}` : '#/wiki'
   }
 }
 

@@ -24,9 +24,9 @@ export function ClassStep({ ch, setup, update }: Ctx) {
             cr.companion = null; cr.stanceIds = []
           })}>
           <Notes setup={setup} target={`classes.${c.id}`} />
-          <Details>
-            <h4>Hope feature</h4><Feature f={c.hopeFeature} />
-            <h4>Class features</h4>{c.features.map((f: A, i: number) => <Feature key={i} f={f} />)}
+          <Details wiki={{ kind: 'class', name: c.name }}>
+            <h4>Hope feature</h4><Feature f={c.hopeFeature} owner={c.name} />
+            <h4>Class features</h4>{c.features.map((f: A, i: number) => <Feature key={i} f={f} owner={c.name} />)}
           </Details>
         </Choice>
       ))}
@@ -47,7 +47,7 @@ export function SubclassStep({ ch, cr, setup, update }: Ctx) {
             <Choice key={id} title={s.name} selected={sub === id} meta={s.spellcastTrait ? `Spellcast: ${titleCase(s.spellcastTrait)}` : undefined}
               onPick={() => update((x, c) => { x.choices.subclassId = id; c.companion = null; c.stanceIds = [] })}>
               <Notes setup={setup} target={`subclasses.${id}`} />
-              <Details>{s.features.map((f: A, i: number) => <Feature key={i} f={{ ...f, name: `${titleCase(f.level)}: ${f.name}` }} />)}</Details>
+              <Details wiki={{ kind: 'subclass', name: s.name }}>{s.features.map((f: A, i: number) => <Feature key={i} f={f} owner={s.name} label={`${titleCase(f.level)}: ${f.name}`} />)}</Details>
             </Choice>
           )
         })}
@@ -126,14 +126,14 @@ export function AncestryStep({ ch, cr, setup, update }: Ctx) {
               </select>
             </label>
           ))}
-          {feats.map((f, i) => <Feature key={i} f={{ name: `${f.name} (${f.from})`, rules: f.rules }} />)}
+          {feats.map((f, i) => <Feature key={i} f={f} owner={f.from} label={`${f.name} (${f.from})`} />)}
         </section>
       ) : (
         <div className="grid">
           {list.map((a: A) => (
             <Choice key={a.id} title={a.name} selected={ch.choices.ancestryId === a.id} onPick={() => update((x) => { x.choices.ancestryId = a.id })}>
               <Notes setup={setup} target={`ancestries.${a.id}`} />
-              <Details>{a.description && <p>{a.description}</p>}{a.features.map((f: A, i: number) => <Feature key={i} f={f} />)}</Details>
+              <Details wiki={{ kind: 'ancestry', name: a.name }}>{a.description && <p>{a.description}</p>}{a.features.map((f: A, i: number) => <Feature key={i} f={f} owner={a.name} />)}</Details>
             </Choice>
           ))}
         </div>
@@ -148,7 +148,7 @@ export function CommunityStep({ ch, setup, update }: Ctx) {
       {communityList(setup).map((c: A) => (
         <Choice key={c.id} title={c.name} selected={ch.choices.communityId === c.id} onPick={() => update((x) => { x.choices.communityId = c.id })}>
           <Notes setup={setup} target={`communities.${c.id}`} />
-          <Details>{c.description && <p>{c.description}</p>}{c.features.map((f: A, i: number) => <Feature key={i} f={f} />)}</Details>
+          <Details wiki={{ kind: 'community', name: c.name }}>{c.description && <p>{c.description}</p>}{c.features.map((f: A, i: number) => <Feature key={i} f={f} owner={c.name} />)}</Details>
         </Choice>
       ))}
     </div>
@@ -240,7 +240,7 @@ export function GearPicker(ctx: Ctx) {
   })
   // The section header already says Primary / Secondary / Wheelchair, so the slot is not repeated in the row.
   const wRow = (w: A) => (
-    <GearRow key={w.id} name={w.name} selected={has(w.id)} onPick={() => toggleW(w)}
+    <GearRow key={w.id} name={w.name} selected={has(w.id)} onPick={() => toggleW(w)} wiki
       meta={[tierMeta(w), w.burden, w.trait && `${titleCase(w.trait)} ${titleCase(String(w.range ?? ''))}`, w.damage && `${w.damage} ${w.damageType === 'magic' ? 'mag' : w.damageType === 'physical' || !w.damageType ? 'phy' : w.damageType}`].filter(Boolean).join(' · ')}
       detail={w.feature}>
       <Notes setup={setup} target={`equipment.${w.id}`} />
@@ -265,7 +265,7 @@ export function GearPicker(ctx: Ctx) {
         <div className="gearlist">
           <GearRow name="No armor" selected={noArmor} onPick={() => pickArmor(null)} />
           {armor.filter(shown).sort(byTier).map((a: A) => (
-            <GearRow key={a.id} name={a.name} selected={has(a.id)} onPick={() => pickArmor(a.id)}
+            <GearRow key={a.id} name={a.name} selected={has(a.id)} onPick={() => pickArmor(a.id)} wiki
               meta={[tierMeta(a), `Thresholds ${a.majorThreshold}/${a.severeThreshold} (+level) · Armor Score ${a.armorScore}`].filter(Boolean).join(' · ')} detail={a.feature} />
           ))}
         </div>
@@ -476,7 +476,7 @@ export function DomainCardsStep({ ch, setup, update }: Ctx) {
           <div className="grid">
             {[...setup.registry.domainCards.values()].filter((c: A) => c.domain === d && c.level === 1 && !cardTypeProblem(cls, c)).map((raw: A) => classCard(raw, cls)).map((c: A) => (
               <Choice key={c.id} title={c.name} selected={chosen.includes(c.id)} onPick={() => toggle(c.id)} meta={`${titleCase(c.typeLabel ?? c.type)} · Recall ${c.recallCost}`}>
-                <Details><Rules text={c.rules} /></Details>
+                <Details wiki={{ kind: 'card', name: c.name }}><Rules text={c.rules} /></Details>
               </Choice>
             ))}
           </div>

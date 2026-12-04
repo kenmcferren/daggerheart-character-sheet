@@ -15,6 +15,8 @@ beastforms.[s8] Druid Beastform page.a Tier 4 Druid sees all 24 forms, including
 beastforms.[s8] Druid Beastform page.non-Druid characters get no beastforms; a level 1 Druid only sees Tier 1 forms (6 of 24),1
 beastforms.[s8] Druid Beastform page.prints as its own page after the domain cards, inside the margins, in grayscale,1
 beastforms.[s8] Druid Beastform page.stats are worked out against the sheet: trait total includes the form bonus, Evasion and thresholds add on top,1
+character-rules.[s19] Character page cards and features.finds every name in the wiki,1
+character-rules.[s19] Character page cards and features.groups the sheet's features and cards in sheet order, every card held,1
 character.[s1] Character export/import.rejects non-JSON and invalid content,0
 character.[s1] Character export/import.round-trips,0
 character.[s1] Character model.a new character is valid,0
@@ -331,3 +333,24 @@ stat-notes.[s7] rules-math step 1: stat bonuses and stat-note footnotes.Vitality
 ui-util.[s3] ui helpers.issues map to the step that asks for the choice, else to equipment,0
 ui-util.[s3] ui helpers.normalize fills the creation block on older saves,0
 ui-util.[s3] ui helpers.titleCase,0
+wiki-data.[s19] Wiki data.has the SRD and Starheart pages with unique ids,1
+wiki-data.[s19] Wiki data.links only to pages and headings that exist,1
+wiki-data.[s19] Wiki data.lists each page heading in its contents with the element id the page uses,1
+wiki-data.[s19] Wiki data.matches its sources (rerun node scripts/wiki/build-wiki.mjs after SRD or pack edits),1
+wiki-links.[s19] Wiki links.give a wiki place to every pack name but two the wiki does not have,1
+wiki-links.[s19] Wiki links.link each game term once, longest wording first, whole words only,1
+wiki-links.[s19] Wiki links.look names up by kind, and features under their owner,1
+wiki-links.[s19] Wiki links.match their sources (rerun node scripts/wiki/build-wiki.mjs after SRD or pack edits),1
+wiki-links.[s19] Wiki links.point at pages and sections that exist,1
+wiki-search.[s19] Wiki search.finds nothing for an empty query,1
+wiki-search.[s19] Wiki search.leaves out the page title and source lines,1
+wiki-search.[s19] Wiki search.links a heading result to its section,1
+wiki-search.[s19] Wiki search.matches straight apostrophes to curly ones and links to the heading above the line,1
+wiki-search.[s19] Wiki search.puts page titles first, then headings,1
+wiki-search.[s19] Wiki search.shows a definition line first for a Starheart term,1
+wiki-search.[s19] Wiki search.trims a long line around the match,1
+wiki-tab.[s19] Wiki contents.groups every page under the SRD and Starheart, in build order,1
+wiki-tab.[s19] Wiki contents.lists On this page headings only for pages with three or more sections,1
+wiki-tab.[s19] Wiki contents.opens the contents down to a page,1
+wiki-tab.[s19] Wiki routes.falls back to the contents for a route with too many parts,1
+wiki-tab.[s19] Wiki routes.parses and formats the contents, a page and a section,1

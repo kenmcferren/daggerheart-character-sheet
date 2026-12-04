@@ -7,6 +7,9 @@ import { PdfPreview } from './PdfPreview'
 import { issueStep, titleCase } from './util'
 import { classCard } from '../engine/classCards'
 import { initialProgress } from '../engine/levelup'
+import { Fragment, type ReactNode } from 'react'
+import { WikiName } from './WikiLink'
+import type { WikiKind } from '../wiki/links'
 
 type A = any
 
@@ -17,6 +20,9 @@ export function Review({ ctx, issues, steps, onJump, onHome, extra }: { ctx: Ctx
   const name = (kind: 'classes' | 'subclasses' | 'communities' | 'ancestries' | 'domainCards', id: string | null) => (id ? (reg[kind].get(id) as A)?.name ?? id : '—')
   const pool = [...weaponPool(setup).entries, ...armorPool(setup)]
   const gear = ch.choices.equipmentIds.map((id) => (pool.find((p) => p.id === id) as A)?.name ?? id)
+  // Names link to the rules wiki where it has them (Series 19).
+  const named = (kind: WikiKind, names: string[]): ReactNode => (names.length ? names.map((n, i) => <Fragment key={i}>{i > 0 && ', '}<WikiName kind={kind} name={n} /></Fragment>) : '—')
+  const one = (kind: WikiKind, n: string) => (n === '—' ? n : <WikiName kind={kind} name={n} />)
   const built = Object.entries(cr.frameChoices).filter(([, v]) => typeof v === 'object').map(([k, v]) => `${titleCase(k)}: ${(v as A).name ?? ''}`)
   const jump = (id: string, label: string) => <button type="button" className="link" onClick={() => onJump(id)}>{label}</button>
 
@@ -27,17 +33,17 @@ export function Review({ ctx, issues, steps, onJump, onHome, extra }: { ctx: Ctx
     URL.revokeObjectURL(url)
   }
   const makePdf = () => freshImport(async () => (await import('../pdf/browser')).downloadSheet(ch, setup))
-  const ancestry = cr.mixedAncestry ? ancestryFeatures(ch, setup).map((f) => f.from).join(' / ') : name('ancestries', ch.choices.ancestryId)
-  const rows: [string, string, string][] = [
-    ['class', 'Class', name('classes', ch.choices.classId)],
-    ['subclass', 'Subclass', name('subclasses', ch.choices.subclassId)],
+  const ancestry = cr.mixedAncestry ? named('ancestry', ancestryFeatures(ch, setup).map((f) => f.from)) : one('ancestry', name('ancestries', ch.choices.ancestryId))
+  const rows: [string, string, ReactNode][] = [
+    ['class', 'Class', one('class', name('classes', ch.choices.classId))],
+    ['subclass', 'Subclass', one('subclass', name('subclasses', ch.choices.subclassId))],
     ['ancestry', 'Ancestry', ancestry],
-    ['community', 'Community', name('communities', ch.choices.communityId)],
+    ['community', 'Community', one('community', name('communities', ch.choices.communityId))],
     ['traits', 'Traits', Object.entries(ch.traits).map(([t, v]) => `${titleCase(t)} ${(v as number) > 0 ? '+' : ''}${v}`).join(', ') || '—'],
-    ['equipment', 'Equipment', [...gear, ...built].join(', ') || '—'],
+    ['equipment', 'Equipment', gear.length ? <>{named('item', gear)}{built.length ? `, ${built.join(', ')}` : ''}</> : built.join(', ') || '—'],
     ['background', 'Name / pronouns', [ch.name, cr.pronouns].filter(Boolean).join(' · ') || '—'],
     ['experiences', 'Experiences', [...cr.experiences.filter(Boolean).map((e) => `${e} +2`), ...initialProgress(ch, reg).experiences.filter((e) => e.grant).map((e) => (e.note ? `${e.text} (${e.note})` : `${e.text} +${e.bonus}`))].join(', ') || '—'],
-    ['domain-cards', 'Domain cards', ch.choices.domainCardIds.map((id) => { const c = reg.domainCards.get(id); return c ? classCard(c, reg.classes.get(ch.choices.classId ?? '')).name : id }).join(', ') || '—'],
+    ['domain-cards', 'Domain cards', named('card', ch.choices.domainCardIds.map((id) => { const c = reg.domainCards.get(id); return c ? classCard(c, reg.classes.get(ch.choices.classId ?? '')).name : id }))],
   ]
   return (
     <>

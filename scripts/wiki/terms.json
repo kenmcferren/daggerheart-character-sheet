@@ -1,0 +1,22 @@
+{
+  "about": "Game terms the app links in card and feature text (Series 19 step 5). forms: the exact words to link (case matters, whole words only; the longest form wins). page + at: the wiki page id and the label of the heading, definition ('Name: ...') or table row on it. keywordPages: every 'Name:' definition on these pages becomes a term too (plural and singular), except the labels in skip. Rebuild with node scripts/wiki/build-wiki.mjs.",
+  "terms": [
+    { "forms": ["Hidden"], "page": "srd-core-mechanics-conditions", "at": "Hidden" },
+    { "forms": ["Restrained"], "page": "srd-core-mechanics-conditions", "at": "Restrained" },
+    { "forms": ["Vulnerable"], "page": "srd-core-mechanics-conditions", "at": "Vulnerable" },
+    { "forms": ["temporarily", "temporary"], "page": "srd-core-mechanics-conditions", "at": "Temporary Tags" },
+    { "forms": ["Spellcast Roll", "Spellcast Rolls"], "page": "srd-core-mechanics-special-rolls", "at": "Spellcast Rolls" },
+    { "forms": ["Reaction Roll", "Reaction Rolls"], "page": "srd-core-mechanics-special-rolls", "at": "Reaction Rolls" },
+    { "forms": ["Group Action Roll", "Group Action Rolls"], "page": "srd-core-mechanics-special-rolls", "at": "Group Action Rolls" },
+    { "forms": ["Tag Team Roll", "Tag Team Rolls"], "page": "srd-core-mechanics-special-rolls", "at": "Tag Team Rolls" },
+    { "forms": ["Melee range"], "page": "srd-core-mechanics-maps-range-and-movement", "at": "Melee" },
+    { "forms": ["Very Close range"], "page": "srd-core-mechanics-maps-range-and-movement", "at": "Very Close" },
+    { "forms": ["Close range"], "page": "srd-core-mechanics-maps-range-and-movement", "at": "Close" },
+    { "forms": ["Far range"], "page": "srd-core-mechanics-maps-range-and-movement", "at": "Far" },
+    { "forms": ["Very Far range"], "page": "srd-core-mechanics-maps-range-and-movement", "at": "Very Far" },
+    { "forms": ["Armor Slot", "Armor Slots"], "page": "srd-equipment-armor", "at": "Reducing Incoming Damage" }
+  ],
+  "keywordPages": [
+    { "page": "sh-ship-keywords", "skip": ["Pilot", "Sense", "Contact", "Scene end", "Token limits", "Its radius depends on your ship's size"] }
+  ]
+}

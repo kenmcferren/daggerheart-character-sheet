@@ -13,6 +13,7 @@ import { characterIdOf, formatRoute, HOME, parseRoute, routeForLevel, shipIdOf, 
 import { back, go, NAVIGATE, navState } from './ui/nav'
 import { Frame } from './ui/Frame'
 import { ComingSoon } from './ui/ComingSoon'
+import { Wiki } from './ui/Wiki'
 import './ui/ui.css'
 
 const Pending = ({ text }: { text: string }) => <div className="start"><p className="hint">{text}</p></div>
@@ -166,7 +167,7 @@ export default function App() {
     case 'tracker':
       return frame('Tracker', 'Daggerheart', <ComingSoon tab="tracker" />)
     case 'wiki':
-      return frame('Wiki', 'Daggerheart', <ComingSoon tab="wiki" />)
+      return frame('Rules wiki', 'Daggerheart', <Wiki page={route.page} section={route.section} />)
     case 'create':
       return frame('Create', 'Daggerheart', start('create'))
     default:
