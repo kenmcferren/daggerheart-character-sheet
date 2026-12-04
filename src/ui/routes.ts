@@ -8,7 +8,9 @@
  *   #/create                         start a new character
  *   #/create/<id>                    the creation wizard for a level 1 character
  *   #/ships/<id>                     a ship
- *   #/tracker                        later series
+ *   #/tracker                        play tracker: the character last tracked, or the list (Series 21)
+ *   #/tracker/characters/<lineageId> the tracker for one character (its newest level)
+ *   #/tracker/ships/<shipId>         the tracker for one ship
  *   #/wiki                           rules wiki contents (Series 19)
  *   #/wiki/<page>[/<section>]        a wiki page, optionally scrolled to one of its headings
  *
@@ -21,7 +23,7 @@ export type Route =
   | { kind: 'create' }
   | { kind: 'creating'; id: string }
   | { kind: 'ship'; id: string }
-  | { kind: 'tracker' }
+  | { kind: 'tracker'; character?: string; ship?: string }
   | { kind: 'wiki'; page?: string; section?: string }
 
 export type Tab = 'characters' | 'create' | 'tracker' | 'wiki'
@@ -44,6 +46,8 @@ export function parseRoute(hash: string): Route {
     case 'ships':
       return id && parts.length === 2 ? { kind: 'ship', id } : HOME
     case 'tracker':
+      if (sub && parts.length === 3 && id === 'characters') return { kind: 'tracker', character: sub }
+      if (sub && parts.length === 3 && id === 'ships') return { kind: 'tracker', ship: sub }
       return { kind: 'tracker' }
     case 'wiki':
       if (!id || parts.length > 3) return { kind: 'wiki' }
@@ -62,7 +66,7 @@ export function formatRoute(r: Route): string {
     case 'create': return '#/create'
     case 'creating': return `#/create/${e(r.id)}`
     case 'ship': return `#/ships/${e(r.id)}`
-    case 'tracker': return '#/tracker'
+    case 'tracker': return r.character ? `#/tracker/characters/${e(r.character)}` : r.ship ? `#/tracker/ships/${e(r.ship)}` : '#/tracker'
     case 'wiki': return r.page ? `#/wiki/${e(r.page)}${r.section ? `/${e(r.section)}` : ''}` : '#/wiki'
   }
 }
@@ -88,8 +92,8 @@ export const shipIdOf = (r: Route): string | null => (r.kind === 'ship' ? r.id :
  * Level 1 characters open in the creator, level 2+ in the view. Returns the route to replace the
  * current one with when the loaded character's level doesn't match, or null when it already fits.
  */
-export function routeForLevel(r: Route, level: number): Route | null {
-  if (r.kind === 'character' && level <= 1) return { kind: 'creating', id: r.id }
+export function routeForLevel(r: Route, level: number, finished = false): Route | null {
+  if (r.kind === 'character' && level <= 1 && !finished) return { kind: 'creating', id: r.id }
   if (r.kind === 'creating' && level > 1) return { kind: 'character', id: r.id }
   return null
 }

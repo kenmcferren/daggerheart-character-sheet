@@ -1,4 +1,5 @@
 import type { KeyValueStore } from './saves'
+import { playProblems, type PlayState } from './playState'
 
 /** Save library (Series 18, `Docs/save-format.md`): one record per character, shared by every saved level. */
 
@@ -26,6 +27,8 @@ export interface LineageRecord {
   updatedAt: string
   archived: boolean
   gear: Gear | null
+  /** Marks at the table (Series 21 tracker, owner D1 A: one set per character, kept through level ups). Missing = nothing marked. */
+  play?: PlayState
 }
 
 export class LineageError extends Error {}
@@ -59,6 +62,7 @@ export function validateLineage(input: unknown): LineageRecord {
   if (typeof input.updatedAt !== 'string') errs.push('updatedAt must be a string')
   if (typeof input.archived !== 'boolean') errs.push('archived must be true or false')
   if (input.gear !== null) errs.push(...gearProblems(input.gear))
+  if (input.play !== undefined) errs.push(...playProblems(input.play))
   if (errs.length) throw new LineageError(`Invalid library record: ${errs.join('; ')}`)
   return input as unknown as LineageRecord
 }
@@ -96,6 +100,7 @@ export class LineageStore {
 
   setArchived(lineageId: string, archived: boolean) { return this.update(lineageId, (r) => ({ ...r, archived })) }
   setGear(lineageId: string, gear: Gear | null) { return this.update(lineageId, (r) => ({ ...r, gear })) }
+  setPlay(lineageId: string, play: PlayState) { return this.update(lineageId, (r) => ({ ...r, play })) }
 
   async remove(lineageId: string): Promise<void> {
     await this.kv.del(LINEAGE_PREFIX + lineageId)

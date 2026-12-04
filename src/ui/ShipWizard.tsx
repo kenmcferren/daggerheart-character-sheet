@@ -10,6 +10,7 @@ import { freshImport } from './freshImport'
 import { ShipPdfPreview } from './PdfPreview'
 import { CardText, ShipRefit } from './ShipRefit'
 import { download, titleCase } from './util'
+import { go as goTo } from './nav'
 
 const STEPS: { id: ShipStep | 'review'; title: string }[] = [
   { id: 'configuration', title: 'Configuration' },
@@ -295,6 +296,7 @@ function ShipReview({ ship, pilot, onJump, onHome, onRefit }: StepCtx & { onJump
         <button type="button" onClick={() => download(`${ship.name || 'ship'}.json`, exportShip(ship))}>Export JSON</button>
         <button type="button" className="primary" onClick={() => void freshImport(async () => (await import('../pdf/browser')).downloadShipSheet(ship))}>Make PDF</button>
         {R.advancement && <button type="button" onClick={onRefit}>Refit and advance</button>}
+        {problems.length === 0 && <button type="button" onClick={() => goTo({ kind: 'tracker', ship: ship.id })}>Track at the table</button>}
         <button type="button" onClick={onHome}>Done</button>
       </div>
       <p className="hint">Your ship is saved on this device. Make PDF downloads a double-sided ship sheet (the ship, then its rules on the back). A ship linked to a character also prints after that character's sheet.</p>

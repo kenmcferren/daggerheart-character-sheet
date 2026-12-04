@@ -7,7 +7,7 @@ const newId = () => globalThis.crypto.randomUUID()
 
 /**
  * Copies a character (Series 18, `Docs/save-format.md`): every saved level with new ids and a new lineage,
- * parent links rewired to the copies, its gear, " (copy)" on the name, not archived. Linked ships are not copied.
+ * parent links rewired to the copies, its gear and tracker marks, " (copy)" on the name, not archived. Linked ships are not copied.
  * Returns the copy's newest level.
  */
 export async function duplicateCharacter(chars: CharacterStore, lineages: LineageStore, lineageId: string, makeId: () => string = newId): Promise<Character> {
@@ -19,7 +19,7 @@ export async function duplicateCharacter(chars: CharacterStore, lineages: Lineag
   const saved: Character[] = []
   for (const c of copies) saved.push(await chars.save(c))
   const rec = await lineages.load(lineageId)
-  if (rec?.gear) await lineages.setGear(lineage, structuredClone(rec.gear))
+  if (rec?.gear || rec?.play) await lineages.update(lineage, (r) => ({ ...r, gear: rec.gear ? structuredClone(rec.gear) : null, ...(rec.play ? { play: structuredClone(rec.play) } : {}) }))
   return saved.sort((a, b) => b.level - a.level)[0]
 }
 

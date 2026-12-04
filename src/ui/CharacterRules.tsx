@@ -6,13 +6,13 @@ import { Feature, Rules, Section, WikiMore } from './common'
 import { WikiName } from './WikiLink'
 
 /** The character page's "Cards and features": the full rules text the sheet condenses, with names and terms linked to the wiki. */
-export function CharacterRules({ ch, setup }: { ch: Character; setup: CreationSetup }) {
+export function CharacterRules({ ch, setup, title = 'Cards and features', hint = true }: { ch: Character; setup: CreationSetup; title?: string; hint?: boolean }) {
   const groups = useMemo(() => characterRules(ch, setup), [ch, setup])
   if (!groups.length) return null
   return (
     <section className="panel char-rules">
-      <h2>Cards and features</h2>
-      <p className="hint">The full rules text, as written. The sheet prints a shorter version.</p>
+      <h2>{title}</h2>
+      {hint && <p className="hint">The full rules text, as written. The sheet prints a shorter version.</p>}
       {groups.map((g) => (
         <Section key={g.title} title={g.title} open={false}>
           {g.wiki && <WikiMore {...g.wiki} />}

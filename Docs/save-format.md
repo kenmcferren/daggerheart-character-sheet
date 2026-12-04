@@ -66,3 +66,18 @@ One shape for a single character and for the whole library:
 
 ## Keeping saves safe
 - After the first save, the app asks the browser to keep its storage (`navigator.storage.persist()`), so the browser doesn't clear an installed app's saves when space runs low. If the browser says no, the Characters page suggests exporting a backup now and then.
+
+## Play state (Series 21 tracker)
+Owner decisions 2026-12-04: one set of marks per character, kept through level ups (D1 A); loose, no undo or history, only snapshots the player saves (D2); the tracker keeps its own counts and the printed sheet never shows them (D3 B); ships too (D4 B).
+```
+PlayState = {
+  values: { [trackKey]: number },   // whole numbers; a key with no value reads as the track's start
+  conditions: string[],             // Hidden, Restrained, Vulnerable, or any free text
+  snapshots: { id, name, savedAt, values, conditions }[]   // newest first
+}
+```
+- Characters: optional `play` on the lineage record. Ships: optional `play` on the ship record. Missing means nothing marked, so no schema change and no migration; an older app copy ignores the field.
+- Track keys (`src/engine/play.ts`): `hp`, `stress`, `hope`, `armor`, `gold`, `item:<entryId or name>`, `res:<tracker label>`, `count:<label>`, `companion-stress`, `frame:<tracker id>`, `card:<cardId>:<tracker id>`; ships `hp:<system>`, `stress`, `token:analysis|power`, `reload:<cardId>`, `tokens:<cardId>`, `use:<cardId>`. Limits are read from the sheet each time (`sheetView`, `shipStats`), so a level up or refit raises or lowers them; a stored value above a new limit reads as the limit.
+- Boxes count marked slots from the left. Counts (gold, items, Junk Count) start at the gear's amount; changing one in the tracker never changes the gear (D3 B).
+- Going back to a snapshot replaces the current values and conditions; the snapshot list stays.
+- Export, import and Duplicate carry `play` with the record (a duplicate character gets a copy of the marks and snapshots). The ship store's `setPlay` reads the stored ship before writing, so an older copy of the ship held by another screen cannot undo other edits.

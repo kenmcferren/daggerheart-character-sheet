@@ -15,8 +15,8 @@ beastforms.[s8] Druid Beastform page.a Tier 4 Druid sees all 24 forms, including
 beastforms.[s8] Druid Beastform page.non-Druid characters get no beastforms; a level 1 Druid only sees Tier 1 forms (6 of 24),1
 beastforms.[s8] Druid Beastform page.prints as its own page after the domain cards, inside the margins, in grayscale,1
 beastforms.[s8] Druid Beastform page.stats are worked out against the sheet: trait total includes the form bonus, Evasion and thresholds add on top,1
-character-rules.[s19] Character page cards and features.finds every name in the wiki,1
-character-rules.[s19] Character page cards and features.groups the sheet's features and cards in sheet order, every card held,1
+character-rules.[s19] Character page cards and features.finds every name in the wiki,0
+character-rules.[s19] Character page cards and features.groups the sheet's features and cards in sheet order, every card held,0
 character.[s1] Character export/import.rejects non-JSON and invalid content,0
 character.[s1] Character export/import.round-trips,0
 character.[s1] Character model.a new character is valid,0
@@ -145,6 +145,18 @@ packs.[s1] Source pack validation.rejects bad entry ids,0
 packs.[s1] Source pack validation.rejects missing fields,0
 packs.[s1] Source pack validation.rejects unknown content kinds,0
 packs.[s1] Source pack validation.rejects unknown top-level keys,0
+play-state.[s21] Play state: marks and snapshots.boxes mark from the left and clear the last one; values stay inside their limits,1
+play-state.[s21] Play state: marks and snapshots.checks the shape of stored play state,1
+play-state.[s21] Play state: marks and snapshots.conditions toggle, free text included; snapshots save, go back and delete,1
+play-state.[s21] Play state: saving, export, import and duplicate.a character keeps its marks beside its gear, and they travel with export, import and duplicate,1
+play-state.[s21] Play state: saving, export, import and duplicate.a ship keeps its marks on its own record; setPlay works from the stored ship,1
+play-state.[s21] Play state: what a character or ship can count.a character counts the sheet's slots, gold and each item from its gear, starting where the gear starts,1
+play-state.[s21] Play state: what a character or ship can count.a ship counts Hull Points per system, Stress and the tokens and limited uses on its cards,1
+play-state.[s21] Play state: what a character or ship can count.core marks point at real rules pages in the wiki (Hit Points, Stress, Hope, Gold),1
+play-state.[s21] Play state: what a character or ship can count.feature trackers and card trackers come from what the character holds,1
+play-state.[s21] Play state: what a character or ship can count.rows of boxes with no boxes are left out (no armor, a ship with no frame yet),1
+play-state.[s21] Tracker routes.#/tracker opens the picker or the last one tracked; #/tracker/characters/<id> and #/tracker/ships/<id> open one,1
+play-state.[s21] Tracker routes.a finished level 1 character opens on the character page like any level; one still being made opens in the creator,1
 resource-trackers.[s5] resource trackers (tokens and counters with an upper limit).Assassin tracks Toxic Concoction tokens only with the Poisoners Guild,0
 resource-trackers.[s5] resource trackers (tokens and counters with an upper limit).classes without a limited resource show none,0
 resource-trackers.[s5] resource trackers (tokens and counters with an upper limit).once-per-rest features get a circle inline after the phrase (one per use),0
@@ -338,24 +350,24 @@ stat-notes.[s7] rules-math step 1: stat bonuses and stat-note footnotes.Vitality
 ui-util.[s3] ui helpers.issues map to the step that asks for the choice, else to equipment,0
 ui-util.[s3] ui helpers.normalize fills the creation block on older saves,0
 ui-util.[s3] ui helpers.titleCase,0
-wiki-data.[s19] Wiki data.has the SRD and Starheart pages with unique ids,1
-wiki-data.[s19] Wiki data.links only to pages and headings that exist,1
-wiki-data.[s19] Wiki data.lists each page heading in its contents with the element id the page uses,1
-wiki-data.[s19] Wiki data.matches its sources (rerun node scripts/wiki/build-wiki.mjs after SRD or pack edits),1
-wiki-links.[s19] Wiki links.give a wiki place to every pack name but two the wiki does not have,1
-wiki-links.[s19] Wiki links.link each game term once, longest wording first, whole words only,1
-wiki-links.[s19] Wiki links.look names up by kind, and features under their owner,1
-wiki-links.[s19] Wiki links.match their sources (rerun node scripts/wiki/build-wiki.mjs after SRD or pack edits),1
-wiki-links.[s19] Wiki links.point at pages and sections that exist,1
-wiki-search.[s19] Wiki search.finds nothing for an empty query,1
-wiki-search.[s19] Wiki search.leaves out the page title and source lines,1
-wiki-search.[s19] Wiki search.links a heading result to its section,1
-wiki-search.[s19] Wiki search.matches straight apostrophes to curly ones and links to the heading above the line,1
-wiki-search.[s19] Wiki search.puts page titles first, then headings,1
-wiki-search.[s19] Wiki search.shows a definition line first for a Starheart term,1
-wiki-search.[s19] Wiki search.trims a long line around the match,1
-wiki-tab.[s19] Wiki contents.groups every page under the SRD and Starheart, in build order,1
-wiki-tab.[s19] Wiki contents.lists On this page headings only for pages with three or more sections,1
-wiki-tab.[s19] Wiki contents.opens the contents down to a page,1
-wiki-tab.[s19] Wiki routes.falls back to the contents for a route with too many parts,1
-wiki-tab.[s19] Wiki routes.parses and formats the contents, a page and a section,1
+wiki-data.[s19] Wiki data.has the SRD and Starheart pages with unique ids,0
+wiki-data.[s19] Wiki data.links only to pages and headings that exist,0
+wiki-data.[s19] Wiki data.lists each page heading in its contents with the element id the page uses,0
+wiki-data.[s19] Wiki data.matches its sources (rerun node scripts/wiki/build-wiki.mjs after SRD or pack edits),0
+wiki-links.[s19] Wiki links.give a wiki place to every pack name but two the wiki does not have,0
+wiki-links.[s19] Wiki links.link each game term once, longest wording first, whole words only,0
+wiki-links.[s19] Wiki links.look names up by kind, and features under their owner,0
+wiki-links.[s19] Wiki links.match their sources (rerun node scripts/wiki/build-wiki.mjs after SRD or pack edits),0
+wiki-links.[s19] Wiki links.point at pages and sections that exist,0
+wiki-search.[s19] Wiki search.finds nothing for an empty query,0
+wiki-search.[s19] Wiki search.leaves out the page title and source lines,0
+wiki-search.[s19] Wiki search.links a heading result to its section,0
+wiki-search.[s19] Wiki search.matches straight apostrophes to curly ones and links to the heading above the line,0
+wiki-search.[s19] Wiki search.puts page titles first, then headings,0
+wiki-search.[s19] Wiki search.shows a definition line first for a Starheart term,0
+wiki-search.[s19] Wiki search.trims a long line around the match,0
+wiki-tab.[s19] Wiki contents.groups every page under the SRD and Starheart, in build order,0
+wiki-tab.[s19] Wiki contents.lists On this page headings only for pages with three or more sections,0
+wiki-tab.[s19] Wiki contents.opens the contents down to a page,0
+wiki-tab.[s19] Wiki routes.falls back to the contents for a route with too many parts,0
+wiki-tab.[s19] Wiki routes.parses and formats the contents, a page and a section,0

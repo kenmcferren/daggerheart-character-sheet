@@ -7,8 +7,12 @@ import { PdfPreview } from './PdfPreview'
 import { issueStep, titleCase } from './util'
 import { classCard } from '../engine/classCards'
 import { initialProgress } from '../engine/levelup'
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { WikiName } from './WikiLink'
+import { go } from './nav'
+import { lineageStore } from './data'
+import { withGear } from '../engine/gear'
+import type { Gear } from '../engine/library'
 import type { WikiKind } from '../wiki/links'
 
 type A = any
@@ -32,7 +36,11 @@ export function Review({ ctx, issues, steps, onJump, onHome, extra }: { ctx: Ctx
     a.href = url; a.download = `${(ch.name || 'character').replace(/[^\w-]+/g, '-')}.json`; a.click()
     URL.revokeObjectURL(url)
   }
-  const makePdf = () => freshImport(async () => (await import('../pdf/browser')).downloadSheet(ch, setup))
+  // Once the gear has been edited on the character page, the review previews and prints that gear too.
+  const [saved, setSaved] = useState<Gear | null>(null)
+  useEffect(() => { void lineageStore.get(ch.lineageId).then((r) => setSaved(r.gear), () => {}) }, [ch.lineageId])
+  const shown = withGear(ch, saved)
+  const makePdf = () => freshImport(async () => (await import('../pdf/browser')).downloadSheet(shown, setup))
   const ancestry = cr.mixedAncestry ? named('ancestry', ancestryFeatures(ch, setup).map((f) => f.from)) : one('ancestry', name('ancestries', ch.choices.ancestryId))
   const rows: [string, string, ReactNode][] = [
     ['class', 'Class', one('class', name('classes', ch.choices.classId))],
@@ -63,14 +71,15 @@ export function Review({ ctx, issues, steps, onJump, onHome, extra }: { ctx: Ctx
         <p>Kit: {stats.kit.join('; ')}</p>
         <p>Downtime moves: {stats.downtimeMoves.map((m) => m.name).join(', ')}</p>
       </section>
-      <PdfPreview ch={ch} setup={setup} />
+      <PdfPreview ch={shown} setup={setup} />
       {extra}
       <div className="nav">
         <button type="button" onClick={download}>Export JSON</button>
         <button type="button" className="primary" onClick={() => void makePdf()}>Make PDF</button>
+        {issues.length === 0 && <button type="button" onClick={() => go({ kind: 'tracker', character: ch.lineageId })}>Track at the table</button>}
         <button type="button" onClick={onHome}>Save Locally</button>
       </div>
-      <p className="hint">Your character is saved on this device. Make PDF downloads a printable two-page sheet; Export JSON keeps a backup. Save Locally takes you back to your characters (everything is already saved on this device).</p>
+      <p className="hint">Your character is saved on this device. Make PDF downloads a printable two-page sheet; Export JSON keeps a backup. Save Locally opens the character's page, with its gear (everything is already saved on this device).</p>
     </>
   )
 }

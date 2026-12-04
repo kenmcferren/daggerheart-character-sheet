@@ -14,10 +14,10 @@ Add a row whenever something ships as a placeholder. Move to Done with the final
 | Starheart class effects printed as text only | Sheet, level-up | Electronic Phenomenal Effect (6-card loadout) and Cataloger log are not modelled (loadout is never modelled); Solarian mode and conjurations have no tracker; Witchwarper "Spell cards only" is not applied to a multiclass domain; card word swaps follow the main class only | Experience grants would need a feature field like `experienceGrant` read by `sheetView` |
 | Consumables as loot/roll tables or print lists | Nothing yet | Inventory picker is done (Equipment step, `consumables` op); each item carries its roll number (`number`) within its type for future classes/roll tables | Roll-table use waits on the classes that need it |
 | App icon artwork | Favicon, manifest icons, home-screen icon (`public/favicon.svg`, `public/icon-*.png`, `public/apple-touch-icon.png`) | Claude-drawn dagger-through-heart on the accent purple (`scripts/app-icons/icon.svg`), replacing the Vite template logo (Series 17 step 5) | Owner may swap the art: edit `icon.svg` (512 viewBox, keep the two placeholders) and rerun `node scripts/app-icons/make-app-icons.mjs` |
-| Tracker tab | App frame, `#/tracker` (`src/App.tsx`) | `src/ui/ComingSoon.tsx` panel: "coming in a later series", planned features, track on the PDF meanwhile (Series 17 step 4) | Play-tracker series (app outline 4-5 in `long-term-to-do.md`): a play-state layer on the character; settle the save format (save-library series) first |
 
 ## Done
 | What | Final path | Date |
 |------|------------|------|
+| Tracker tab | `src/ui/Tracker.tsx` (play tracker, engine `src/engine/play.ts` + `playState.ts`), Series 21 step 3; the `ComingSoon.tsx` placeholder is removed | 2026-12-04 |
 | Wiki tab | `src/ui/Wiki.tsx` (rules wiki, data `src/wiki/wiki.json` from `scripts/wiki/build-wiki.mjs`), Series 19 step 3 | 2026-12-03 |
 | Starheart class items and questions | Written 2026-11-08: two class items per class (one evocative, one open to description, no mechanical effect) and three background questions and three connections each, in `scripts/srd-convert/starfinder/classes.json` |

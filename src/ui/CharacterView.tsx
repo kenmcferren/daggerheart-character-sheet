@@ -14,6 +14,7 @@ import { PdfPreview } from './PdfPreview'
 import { Versions } from './Versions'
 import { WikiName } from './WikiLink'
 import { CharacterRules } from './CharacterRules'
+import { go } from './nav'
 
 /** A saved character above level 1: what was gained at each level, all saved versions, and the way to level up again. */
 export function CharacterView({ ch: saved, onLevelUp, onOpen, extra }: { ch: Character; onLevelUp: (c: Character) => void; onOpen: (c: Character) => void; extra?: React.ReactNode }) {
@@ -42,10 +43,12 @@ export function CharacterView({ ch: saved, onLevelUp, onOpen, extra }: { ch: Cha
     <div className="wizard">
       <section className="panel">
         <h2>Level {ch.level}{cls ? <> <WikiName kind="class" name={cls} /></> : ''}</h2>
-        <p className="hint">Proficiency {progress.proficiency}. Extra Hit Point slots {progress.hitPointSlots}, Stress slots {progress.stressSlots}, Evasion +{progress.evasionBonus}. The printable sheet at this level comes in a later step.</p>
+        <p className="hint">Proficiency {progress.proficiency}. Extra Hit Point slots {progress.hitPointSlots}, Stress slots {progress.stressSlots}, Evasion +{progress.evasionBonus}.</p>
         <button type="button" className="primary" disabled={ch.level >= MAX_LEVEL} onClick={() => onLevelUp(ch)}>{ch.level >= MAX_LEVEL ? 'Highest level reached' : `Level up to ${ch.level + 1}`}</button>{' '}
         <button type="button" onClick={() => freshImport(async () => (await import('../pdf/browser')).downloadSheet(shown, setupOf(ch)))}>Make PDF</button>{' '}
-        <button type="button" title="Every level, the gear and linked ships, in one file" onClick={async () => { const f = await exportCharacterFile(libraryStores, ch.lineageId); download(fileName(f, false), fileText(f)) }}>Export character</button>
+        <button type="button" title="Every level, the gear and linked ships, in one file" onClick={async () => { const f = await exportCharacterFile(libraryStores, ch.lineageId); download(fileName(f, false), fileText(f)) }}>Export character</button>{' '}
+        {ch.level === 1 && <><button type="button" title="Back into the creator to change level 1 choices" onClick={() => go({ kind: 'creating', id: ch.id })}>Edit choices</button>{' '}</>}
+        <button type="button" title="Mark Hit Points, Stress, Hope and the rest at the table" onClick={() => go({ kind: 'tracker', character: ch.lineageId })}>Track at the table</button>
       </section>
       <PdfPreview ch={shown} setup={setup} />
       {extra}
@@ -53,7 +56,7 @@ export function CharacterView({ ch: saved, onLevelUp, onOpen, extra }: { ch: Cha
       <CharacterRules ch={ch} setup={setup} />
       <section className="panel">
         <h2>What was chosen, level by level</h2>
-        {history.length === 0 && <p className="hint">Level 1 only: see the creation choices.</p>}
+        {history.length === 0 && <p className="hint">Level 1 only: Edit choices shows and changes the creation choices.</p>}
         <ol className="history">
           {history.map((h) => (
             <li key={h.level}><strong>Level {h.level}</strong><ul>{h.lines.map((l, i) => <li key={i}>{l}</li>)}</ul></li>

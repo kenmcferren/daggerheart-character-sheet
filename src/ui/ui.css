@@ -321,3 +321,75 @@ details.cat > summary + * { margin-top: 6px; }
 /* Character page cards: name and meta on one line, each paragraph of the card on its own (Series 19). */
 .feature.char-card { margin: 10px 0; }
 .feature.char-card p { display: block; margin: 3px 0 0; }
+
+/* Play tracker (Series 21, layout C): sections side by side on desktop with a References sidebar; one section at a time on a phone. */
+.trk { max-width: 1280px; margin: 0 auto; padding: 12px 16px 0; }
+.trk h3 { margin: 14px 0 4px; }
+.trk-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.trk-stats { margin: 0; }
+.trk-refs-toggle { margin-left: auto; }
+.trk-who { position: relative; min-width: 260px; }
+.trk-who-btn { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); color: inherit; font: inherit; cursor: pointer; }
+.trk-who-btn span { flex: 1; line-height: 1.25; }
+.trk-who-btn strong, .trk-who-list strong { display: block; }
+.trk-who small, .trk-label small, .trk-snap small { display: block; font-size: 12.5px; color: var(--muted); font-weight: 400; }
+.trk-who-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+.trk-who-btn + .trk-who-list { position: absolute; z-index: 35; top: calc(100% + 4px); left: 0; right: 0; max-height: 60vh; overflow: auto; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
+.trk-who-list { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 4px; }
+.trk-who-list h2 { margin: 8px 10px; }
+.trk-who-list .hint { margin: 8px 10px; }
+.trk-who-list a { display: block; padding: 8px 10px; border-radius: 8px; color: inherit; text-decoration: none; }
+.trk-who-list a:hover, .trk-who-list a.on { background: var(--accent-bg); }
+.trk-switch { display: none; }
+.trk-body { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px 32px; align-items: start; }
+.trk-refs-on .trk-body { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(280px, 340px); gap: 8px 26px; }
+.trk-cols-2 .trk-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.trk-cols-2.trk-refs-on .trk-body { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(300px, 400px); }
+.trk:not(.trk-refs-on) .trk-refs { display: none; }
+.trk-refs .char-rules { margin-top: 10px; max-height: calc(100vh - 220px); overflow: auto; position: sticky; top: 76px; }
+.trk-refs .char-rules h2 { margin-top: 0; }
+.trk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.trk-label { font-weight: 550; line-height: 1.2; min-width: 0; }
+.trk-boxes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.trk-box { width: 26px; height: 26px; padding: 0; border: 1.6px solid var(--muted); border-radius: 5px; background: transparent; cursor: pointer; }
+.trk-box.on { background: var(--accent); border-color: var(--accent); }
+.trk-box.on::after { content: ''; display: block; width: 9px; height: 5px; margin: 6px auto 0; border: solid var(--on-accent, #fff); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.trk-step { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; flex: none; }
+.trk-step button { width: 36px; height: 32px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--accent); font-size: 19px; cursor: pointer; }
+.trk-step button:disabled { color: var(--border); cursor: default; }
+.trk-step output { min-width: 34px; text-align: center; font-weight: 650; border-left: 1px solid var(--border); border-right: 1px solid var(--border); line-height: 32px; }
+.trk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.trk-chip { border: 1px solid var(--border); border-radius: 16px; padding: 4px 12px; background: transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+.trk-chip.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.trk-chip.add { color: var(--muted); border-style: dashed; }
+.trk-other { display: flex; gap: 6px; flex-wrap: wrap; }
+.trk-other input { width: 150px; }
+.trk-states { position: sticky; bottom: 58px; z-index: 31; max-height: 50vh; overflow: auto; margin-top: 12px; padding: 8px 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px 10px 0 0; box-shadow: 0 -6px 18px rgba(0, 0, 0, .12); }
+.trk-states h3 { margin: 4px 0 6px; }
+.trk-snap { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--border); }
+.trk-snap span { flex: 1; }
+.trk-bar { position: sticky; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 8px; margin: 12px -16px 0; padding: 10px 16px; background: var(--bg); border-top: 1px solid var(--border); }
+.trk-bar .hint { margin: 0; font-size: 13px; }
+.trk-bar button { white-space: nowrap; }
+.trk-bar-gap { flex: 1; }
+@media (max-width: 1100px) and (min-width: 761px) {
+  .trk-body, .trk-refs-on .trk-body, .trk-cols-2.trk-refs-on .trk-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trk-refs .char-rules { position: static; max-height: none; }
+}
+@media (max-width: 760px) {
+  .trk { padding: 8px 12px 0; }
+  .trk-top { gap: 6px; }
+  .trk-who { min-width: 0; flex: 1 1 100%; }
+  .trk-refs-toggle { display: none; }
+  .trk-switch { display: grid; grid-template-columns: repeat(4, 1fr); margin: 10px 0 0; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+  .trk-switch button { border: 0; border-radius: 0; padding: 8px 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; }
+  .trk-switch button.on { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+  .trk-body, .trk-refs-on .trk-body { display: block; }
+  .trk-sec { display: none; }
+  .trk-sec.on, .trk:not(.trk-refs-on) .trk-refs.on { display: block; }
+  .trk-refs .char-rules { position: static; max-height: none; overflow: visible; }
+  .trk-box { width: 30px; height: 30px; }
+  .trk-box.on::after { margin-top: 8px; }
+  .trk-bar { bottom: var(--tabbar-h); margin: 12px -12px 0; padding: 8px 12px; }
+  .trk-states { bottom: calc(var(--tabbar-h) + 54px); }
+}

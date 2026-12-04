@@ -1,4 +1,5 @@
 import type { Registry } from './packs'
+import { playProblems, type PlayState } from './playState'
 import { TRAITS, type Trait } from './character'
 
 /** Starheart ships (Series 14). Rules come from the `ships` field of the Starheart Ships supplement; saves store ids only. */
@@ -74,6 +75,8 @@ export interface Ship {
   characterLineageId: string | null
   /** Hidden from the lists, kept in the Archived section (Series 18). Missing = false. */
   archived?: boolean
+  /** Marks at the table (Series 21 tracker); missing = nothing marked. */
+  play?: PlayState
   sources: { enabledPacks: string[]; supplementIds: string[] }
   choices: {
     configurationId: string | null
@@ -124,6 +127,7 @@ export function validateShip(input: unknown): Ship {
   if (!isStrOrNull(input.parentId)) errs.push('parentId must be a string or null')
   if (!isStrOrNull(input.characterLineageId)) errs.push('characterLineageId must be a string or null')
   if (input.archived !== undefined && typeof input.archived !== 'boolean') errs.push('archived must be true or false')
+  if (input.play !== undefined) errs.push(...playProblems(input.play))
   if (input.role !== 'flier' && input.role !== 'hub') errs.push('role must be flier or hub')
   if (!Number.isInteger(input.size) || (input.size as number) < 1) errs.push('size must be a positive integer')
   const s = input.sources
@@ -152,6 +156,8 @@ export const shipCard = (rules: ShipRules, id: string) => rules.cards.find((c) =
 export const shipConfiguration = (rules: ShipRules, s: Ship) => rules.configurations.find((c) => c.id === s.choices.configurationId)
 export const shipFrame = (rules: ShipRules, s: Ship) => rules.frames.find((f) => f.id === s.choices.frameId)
 const cardsOf = (rules: ShipRules, s: Ship) => s.choices.cardIds.map((id) => shipCard(rules, id)).filter((c): c is ShipCard => !!c)
+/** Every card the ship holds: loadout picks, then the vault. */
+export const shipCardsHeld = (rules: ShipRules, s: Ship) => [...cardsOf(rules, s), ...vaultOf(rules, s)]
 const vaultOf = (rules: ShipRules, s: Ship) => advancementOf(s).vaultCardIds.map((id) => shipCard(rules, id)).filter((c): c is ShipCard => !!c)
 
 export const advancementOf = (s: Ship): ShipAdvancement => s.advancement ?? { vaultCardIds: [], taken: [] }

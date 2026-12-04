@@ -1,5 +1,6 @@
 import { validateCharacter, CharacterError, type Character } from './character'
-import { validateShip, type Ship } from './ship'
+import { ShipError, validateShip, type Ship } from './ship'
+import type { PlayState } from './playState'
 import { LINEAGE_PREFIX } from './library'
 
 /** Minimal async key-value contract; idb-keyval in the browser, a Map in tests. */
@@ -99,6 +100,13 @@ export class ShipStore {
 
   async remove(id: string): Promise<void> {
     await this.kv.del(SHIP_PREFIX + id)
+  }
+
+  /** Tracker marks (Series 21): reads the stored ship first, so an older copy held elsewhere cannot undo other edits. */
+  async setPlay(id: string, play: PlayState): Promise<Ship> {
+    const s = await this.load(id)
+    if (!s) throw new ShipError(`No ship "${id}"`)
+    return this.save({ ...s, play })
   }
 
   /** Newest first. Corrupt records are skipped and reported, not fatal. */

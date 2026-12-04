@@ -9,10 +9,11 @@ import { ShipWizard } from './ui/ShipWizard'
 import { ShipLinks } from './ui/ShipLinks'
 import type { Ship, ShipRole } from './engine/ship'
 import { normalize, setupOf, shipLabel, shipStore, startCharacter, startShip, store } from './ui/data'
+import { validateCreation } from './engine/rules'
 import { characterIdOf, formatRoute, HOME, parseRoute, routeForLevel, shipIdOf, tabOf } from './ui/routes'
 import { back, go, NAVIGATE, navState } from './ui/nav'
 import { Frame } from './ui/Frame'
-import { ComingSoon } from './ui/ComingSoon'
+import { Tracker } from './ui/Tracker'
 import { Wiki } from './ui/Wiki'
 import './ui/ui.css'
 
@@ -115,12 +116,13 @@ export default function App() {
     return () => { stale = true }
   }, [wantCh, wantShip])
 
-  // Level 1 characters open in the creator, level 2+ in the view.
+  // A level 1 character still being made opens in the creator; a finished one, like any level, in the view.
+  const finished = useMemo(() => !!ch && !!setup && validateCreation(ch, setup).length === 0, [ch, setup])
   useEffect(() => {
     if (!ch || ch.id !== wantCh) return
-    const r = routeForLevel(route, ch.level)
+    const r = routeForLevel(route, ch.level, finished)
     if (r) go(r, { replace: true })
-  }, [ch, wantCh, route])
+  }, [ch, wantCh, route, finished])
 
   useEffect(() => { if (route.kind !== 'characters') setNotice('') }, [route.kind])
 
@@ -153,7 +155,7 @@ export default function App() {
         ? frame(ship.name || `Unnamed ${ship.role === 'hub' ? 'Hub Ship' : 'Solo Flier'}`, shipLabel(ship), <ShipWizard key={ship.id} ship={ship} update={updateShip} onHome={back} opened={shipOpened} />, true)
         : frame('…', 'Ship', <Pending text="Opening ship…" />)
     case 'character':
-      return ch?.id === route.id && ch.level > 1
+      return ch?.id === route.id && (ch.level > 1 || finished)
         ? frame(nameOf(ch), 'Character', <CharacterView key={ch.id} ch={ch} extra={shipsFor(ch)} onLevelUp={levelUp} onOpen={openCharacter} />)
         : frame('…', 'Character', <Pending text="Opening character…" />)
     case 'levelup':
@@ -162,10 +164,10 @@ export default function App() {
         : frame('…', 'Level up', <Pending text="Opening character…" />)
     case 'creating':
       return ch?.id === route.id && ch.level <= 1 && setup
-        ? frame(nameOf(ch), 'Creating', <Wizard key={ch.id} ch={ch} setup={setup} update={update} onHome={() => go(HOME)} opened={opened} reviewExtra={shipsFor(ch)} />, true)
+        ? frame(nameOf(ch), 'Creating', <Wizard key={ch.id} ch={ch} setup={setup} update={update} onHome={() => go(finished ? { kind: 'character', id: ch.id } : HOME)} opened={opened} reviewExtra={shipsFor(ch)} />, true)
         : frame('…', 'Creating', <Pending text="Opening character…" />)
     case 'tracker':
-      return frame('Tracker', 'Daggerheart', <ComingSoon tab="tracker" />)
+      return frame('Tracker', 'At the table', <Tracker key={route.character ?? route.ship ?? ''} character={route.character} ship={route.ship} />)
     case 'wiki':
       return frame('Rules wiki', 'Daggerheart', <Wiki page={route.page} section={route.section} />)
     case 'create':
