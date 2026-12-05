@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Character } from '../engine/character'
 import type { Gear } from '../engine/library'
-import { characterTracks, shipTracks } from '../engine/play'
+import { characterTracks, heldCards, shipTracks } from '../engine/play'
 import {
-  CONDITIONS, deleteSnapshot, emptyPlay, restoreSnapshot, saveSnapshot, setValue, tapBox, toggleCondition, valueOf, type PlayState, type Track,
+  CONDITIONS, LOADOUT_MAX, deleteSnapshot, emptyPlay, loadoutOf, moveCard, rest, restoreSnapshot, saveSnapshot, setValue, tapBox, toggleCondition, valueOf,
+  type PlayState, type Track,
 } from '../engine/playState'
 import { sheetView } from '../engine/sheetView'
 import { withGear } from '../engine/gear'
@@ -12,7 +13,8 @@ import { SHIP_RULES as R, latestOf, lineageStore, setupOf, shipLabel, shipStore,
 import { go } from './nav'
 import type { Route } from './routes'
 import { WikiName, terms } from './WikiLink'
-import { CharacterRules } from './CharacterRules'
+import { CharacterRules, DomainCard } from './CharacterRules'
+import type { RuleGroup } from './ruleGroups'
 import { CardText } from './ShipRefit'
 import { Section } from './common'
 
@@ -21,6 +23,8 @@ import { Section } from './common'
  * desktop shows the counting sections side by side and References in a sidebar that can be hidden. Marks save as
  * you go; "Save state" keeps a snapshot to go back to (no undo or history, owner D2). Nothing here prints (D3 B).
  * Characters: Marks, Items, Features. Ships (D4 B): Hull, Tokens.
+ * Series 22: Short rest and Long rest buttons clear only the per-rest uses (owner D1 B); References split the domain
+ * cards into Loadout and Vault (D3; the player marks any Recall Cost in Stress).
  */
 const LAST = 'dh-tracker-last'
 const REFS = 'dh-tracker-refs'
@@ -123,16 +127,20 @@ function CharacterTracker({ lineageId }: { lineageId: string }) {
   const setup = useMemo(() => (got ? setupOf(got.ch) : null), [got])
   const tracks = useMemo(() => (got && setup ? characterTracks(got.ch, setup, got.gear) : []), [got, setup])
   const stats = useMemo(() => (got && setup ? sheetView(withGear(got.ch, got.gear), setup).stats : null), [got, setup])
+  const held = useMemo(() => (got && setup ? heldCards(got.ch, setup).map((c) => c.id) : []), [got, setup])
   if (loaded === 'missing') return <Missing what="character" />
   if (!got || !setup || !stats) return <Opening />
 
-  const of = (s: Track['section']) => tracks.filter((t) => t.section === s).map((t) => <TrackRow key={t.key} t={t} value={valueOf(play, t)} change={change} />)
+  const vault = new Set(loadoutOf(play, held).vault)
+  const away = (t: Track) => t.key.startsWith('card:') && vault.has(t.key.split(':')[1])
+  const of = (s: Track['section']) => tracks.filter((t) => t.section === s).map((t) => <TrackRow key={t.key} t={t} value={valueOf(play, t)} change={change} away={away(t)} />)
   const custom = play.conditions.filter((c) => !(CONDITIONS as readonly string[]).includes(c))
   const features = of('features')
   return (
     <Board play={play} change={change}
       who={{ who: { kind: 'character', id: lineageId }, name: got.ch.name || 'Unnamed character', sub: `Level ${got.ch.level} ${className(got.ch)}` }}
       statsLine={`Evasion ${stats.evasion} · Armor ${stats.armorScore} · Thresholds ${stats.majorThreshold} / ${stats.severeThreshold}`}
+      actions={<Rests kinds={[['short', 'Short rest'], ['long', 'Long rest']]} tracks={tracks} play={play} change={change} />}
       sections={[
         ['marks', 'Marks', <>
           <h3>Marks</h3>{of('marks')}
@@ -153,7 +161,8 @@ function CharacterTracker({ lineageId }: { lineageId: string }) {
         ['items', 'Items', <><h3>Gold and items</h3>{of('items')}<p className="hint">Counts start from your gear. Changing them here leaves the gear and the printed sheet as they are.</p></>],
         ['features', 'Features', <><h3>Feature trackers</h3>{features.length ? features : <p className="hint">Nothing on this character's features or cards needs counting.</p>}</>],
       ]}
-      refs={<CharacterRules ch={withGear(got.ch, got.gear)} setup={setup} title="References" hint={false} />}
+      refs={<CharacterRules ch={withGear(got.ch, got.gear)} setup={setup} title="References" hint={false}
+        domainCards={(g) => <LoadoutCards g={g} held={held} play={play} change={change} />} />}
     />
   )
 }
@@ -183,6 +192,7 @@ function ShipTracker({ id }: { id: string }) {
     <Board play={play} change={change}
       who={{ who: { kind: 'ship', id }, name: shipName(s), sub: [shipLabel(s), arch?.name].filter(Boolean).join(' · ') }}
       statsLine={`Evasion ${st.evasion ?? '—'} · Thresholds ${st.thresholds?.join(' / ') ?? '—'}`}
+      actions={<Rests kinds={[['refuel', 'Refuel']]} tracks={tracks} play={play} change={change} />}
       sections={[
         ['hull', 'Hull', <><h3>Hull Points and Stress</h3>{of('hull')}</>],
         ['tokens', 'Tokens', <><h3>Tokens and uses</h3>{tokens.length ? tokens : <p className="hint">None of this ship's cards use tokens.</p>}</>],
@@ -206,8 +216,8 @@ function ShipTracker({ id }: { id: string }) {
 }
 
 /** The shared layout: picker and stats, the section switch (phone), sections, References, saved states and the save bar. */
-function Board({ who, statsLine, sections, refs, play, change }: {
-  who: { who: Who; name: string; sub: string }; statsLine: string; sections: [string, string, ReactNode][]; refs: ReactNode; play: PlayState; change: Change
+function Board({ who, statsLine, actions, sections, refs, play, change }: {
+  who: { who: Who; name: string; sub: string }; statsLine: string; actions?: ReactNode; sections: [string, string, ReactNode][]; refs: ReactNode; play: PlayState; change: Change
 }) {
   const all: [string, string, ReactNode][] = [...sections, ['refs', 'References', refs]]
   const [section, setSection] = useState(all[0][0])
@@ -220,6 +230,7 @@ function Board({ who, statsLine, sections, refs, play, change }: {
       <div className="trk-top">
         <Picker current={who} />
         <p className="hint trk-stats">{statsLine}</p>
+        {actions}
         <button type="button" className="trk-refs-toggle" aria-pressed={refsOn} onClick={toggleRefs}>{refsOn ? 'Hide references' : 'Show references'}</button>
       </div>
       <div className="trk-switch" role="tablist" aria-label="Tracker sections" style={{ gridTemplateColumns: `repeat(${all.length}, 1fr)` }}>
@@ -251,14 +262,14 @@ function Board({ who, statsLine, sections, refs, play, change }: {
   )
 }
 
-function TrackRow({ t, value, change }: { t: Track; value: number; change: Change }) {
+function TrackRow({ t, value, change, away }: { t: Track; value: number; change: Change; away?: boolean }) {
   // Pack names (cards, items) look themselves up; core marks carry their rules page; anything else links its game terms.
   const label = t.wiki ? <WikiName kind={t.wiki.kind} name={t.wiki.name} owner={t.wiki.owner}>{t.label}</WikiName>
     : t.rule ? <a className="wiki-link" href={`#/wiki/${t.rule}`}>{t.label}</a> : terms(t.label)
   const count = t.kind === 'boxes' ? `${value} of ${t.max}` : ''
   return (
-    <div className={`trk-row trk-row-${t.kind}`}>
-      <span className="trk-label">{label}<small>{t.note && terms(t.note)}{t.note && count && ' · '}{count}</small></span>
+    <div className={`trk-row trk-row-${t.kind}${away ? ' trk-away' : ''}`}>
+      <span className="trk-label">{label}<small>{away && 'In the vault · '}{t.note && terms(t.note)}{t.note && count && ' · '}{count}</small></span>
       {t.kind === 'boxes' ? (
         <span className="trk-boxes" role="group" aria-label={`${t.label}: ${value} of ${t.max} marked`}>
           {Array.from({ length: t.max ?? 0 }, (_, i) => (
@@ -273,5 +284,71 @@ function TrackRow({ t, value, change }: { t: Track; value: number; change: Chang
         </span>
       )}
     </div>
+  )
+}
+
+const RESET_TEXT = { short: '"Once per rest"', long: '"Once per rest" or "Once per long rest"', refuel: '"Once per Refuel"' } as const
+const BY_HAND = {
+  short: 'clear Hit Points, Stress, Armor Slots and Hope yourself for the moves you choose',
+  long: 'clear Hit Points, Stress, Armor Slots and Hope yourself for the moves you choose',
+  refuel: 'clear tokens, Stress and Hull Points yourself as the Refuel rules say',
+} as const
+/** Rest buttons (owner D1 B, D5): they clear only the use boxes that refresh then; the player clears the rest by hand. */
+function Rests({ kinds, tracks, play, change }: { kinds: [keyof typeof RESET_TEXT, string][]; tracks: Track[]; play: PlayState; change: Change }) {
+  const [said, setSaid] = useState('')
+  useEffect(() => { if (!said) return; const t = setTimeout(() => setSaid(''), 6000); return () => clearTimeout(t) }, [said])
+  const take = (kind: keyof typeof RESET_TEXT, name: string) => {
+    const after = rest(play, tracks, kind)
+    const n = tracks.filter((t) => valueOf(after, t) !== valueOf(play, t)).length
+    const uses = `${n} use${n === 1 ? '' : 's'} marked ${RESET_TEXT[kind]}`
+    if (n === 0) { setSaid(`${name}: no uses marked ${RESET_TEXT[kind]}.`); return }
+    if (!confirm(`${name}: clear ${uses}?\n\nEverything else stays as marked: ${BY_HAND[kind]}.`)) return
+    change((p) => rest(p, tracks, kind))
+    setSaid(`${name}: cleared ${uses}.`)
+  }
+  return (
+    <span className="trk-rests">
+      {kinds.map(([kind, name]) => <button key={kind} type="button" onClick={() => take(kind, name)}>{name}</button>)}
+      {said && <small role="status">{said}</small>}
+    </span>
+  )
+}
+
+/** References' domain cards as Loadout and Vault (owner D3). A full loadout sends a card back to make room. */
+function LoadoutCards({ g, held, play, change }: { g: RuleGroup; held: string[]; play: PlayState; change: Change }) {
+  const [pick, setPick] = useState<string | null>(null)
+  const { loadout, vault } = loadoutOf(play, held)
+  const of = (ids: string[]) => g.items.filter((f) => f.card && ids.includes(f.card.id))
+  const name = (id: string) => g.items.find((f) => f.card?.id === id)?.name ?? id
+  const full = loadout.length >= LOADOUT_MAX
+  return (
+    <>
+      <Section title={`Loadout (${loadout.length} of ${LOADOUT_MAX})`}>
+        {loadout.length === 0 && <p className="hint">No cards in the loadout.</p>}
+        {of(loadout).map((f) => (
+          <DomainCard key={f.card!.id} f={f}>
+            <div className="trk-move"><button type="button" onClick={() => change((p) => moveCard(p, held, f.card!.id, 'vault'))}>Move to vault</button></div>
+          </DomainCard>
+        ))}
+      </Section>
+      <Section title={`Vault (${vault.length})`} open={false}>
+        <p className="hint">Outside a rest, moving a card into the loadout costs its Recall Cost: mark that much Stress yourself.</p>
+        {vault.length === 0 && <p className="hint">No cards in the vault.</p>}
+        {of(vault).map((f) => {
+          const id = f.card!.id
+          return (
+            <DomainCard key={id} f={f}>
+              <div className="trk-move">
+                {pick === id ? <>
+                  <span>Loadout is full. Send back:</span>
+                  {loadout.map((l) => <button key={l} type="button" onClick={() => { change((p) => moveCard(p, held, id, 'loadout', l)); setPick(null) }}>{name(l)}</button>)}
+                  <button type="button" onClick={() => setPick(null)}>Cancel</button>
+                </> : <button type="button" onClick={() => (full ? setPick(id) : change((p) => moveCard(p, held, id, 'loadout')))}>Move to loadout · Recall {f.card!.recallCost ?? '—'}</button>}
+              </div>
+            </DomainCard>
+          )
+        })}
+      </Section>
+    </>
   )
 }

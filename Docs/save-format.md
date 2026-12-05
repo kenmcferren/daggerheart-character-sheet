@@ -73,7 +73,8 @@ Owner decisions 2026-12-04: one set of marks per character, kept through level u
 PlayState = {
   values: { [trackKey]: number },   // whole numbers; a key with no value reads as the track's start
   conditions: string[],             // Hidden, Restrained, Vulnerable, or any free text
-  snapshots: { id, name, savedAt, values, conditions }[]   // newest first
+  vault?: string[],                 // Series 22: domain card ids the player moved to the vault (characters only)
+  snapshots: { id, name, savedAt, values, conditions, vault? }[]   // newest first
 }
 ```
 - Characters: optional `play` on the lineage record. Ships: optional `play` on the ship record. Missing means nothing marked, so no schema change and no migration; an older app copy ignores the field.
@@ -81,3 +82,5 @@ PlayState = {
 - Boxes count marked slots from the left. Counts (gold, items, Junk Count) start at the gear's amount; changing one in the tracker never changes the gear (D3 B).
 - Going back to a snapshot replaces the current values and conditions; the snapshot list stays.
 - Export, import and Duplicate carry `play` with the record (a duplicate character gets a copy of the marks and snapshots). The ship store's `setPlay` reads the stored ship before writing, so an older copy of the ship held by another screen cannot undo other edits.
+- Loadout and vault (Series 22): only `vault` is stored, and only once the player moves a card. The loadout is every held domain card not in it, in the order gained, up to five; cards past five show in the vault (a card gained with a full loadout). Moving a card stores the vault whole, so a slot left open stays open. Snapshots carry it; a snapshot without it leaves the default split on going back. The printed sheet ignores it (owner D3).
+- Rests (Series 22) store nothing of their own: Short rest, Long rest and Refuel set the matching use boxes to 0 in `values` ("Once per rest", "Once per long rest", "Once per Refuel").

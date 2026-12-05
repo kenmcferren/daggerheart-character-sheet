@@ -35,11 +35,11 @@ class-extras.[s3] structured class extras.multiclassing is a level-up option ava
 class-extras.[s3] structured class extras.once-per-rest cards carry uses, usesPer and a one-circle tracker,0
 class-extras.[s3] structured class extras.ranger: companion data,0
 class-extras.[s3] structured class extras.structured entries are no longer duplicated as raw supplements,0
-consumables-gear.[s20] Consumables in the gear dialog.picking adds one, picking again raises the count, and the creator potion becomes the pack item; the gear still validates,1
-consumables-gear.[s20] Consumables in the gear dialog.standard game: the 120 SRD consumables in two sets, A to Z, plus frame additions such as Western Dynamite,1
-consumables-gear.[s20] Consumables in the gear dialog.Starheart Consumables on: the Starheart list by type, in roll order, numbered,1
-consumables-gear.[s20] Consumables in the gear dialog.the inventory prints held consumables on their own lines, rules read from the pack; plain items stay in the kit,1
-consumables-gear.[s20] Consumables in the gear dialog.the PDF prints each held consumable with its rules text, inside the margins,1
+consumables-gear.[s20] Consumables in the gear dialog.picking adds one, picking again raises the count, and the creator potion becomes the pack item; the gear still validates,0
+consumables-gear.[s20] Consumables in the gear dialog.standard game: the 120 SRD consumables in two sets, A to Z, plus frame additions such as Western Dynamite,0
+consumables-gear.[s20] Consumables in the gear dialog.Starheart Consumables on: the Starheart list by type, in roll order, numbered,0
+consumables-gear.[s20] Consumables in the gear dialog.the inventory prints held consumables on their own lines, rules read from the pack; plain items stay in the kit,0
+consumables-gear.[s20] Consumables in the gear dialog.the PDF prints each held consumable with its rules text, inside the margins,0
 consumables-page.[s14] consumables printout.sets all 120 consumables on two landscape pages, three fitted columns each,0
 core-pack.[s2] SRD core pack.carries no empty rules text,0
 core-pack.[s2] SRD core pack.every domain has 21 cards and every class has two domains,0
@@ -145,18 +145,18 @@ packs.[s1] Source pack validation.rejects bad entry ids,0
 packs.[s1] Source pack validation.rejects missing fields,0
 packs.[s1] Source pack validation.rejects unknown content kinds,0
 packs.[s1] Source pack validation.rejects unknown top-level keys,0
-play-state.[s21] Play state: marks and snapshots.boxes mark from the left and clear the last one; values stay inside their limits,1
-play-state.[s21] Play state: marks and snapshots.checks the shape of stored play state,1
-play-state.[s21] Play state: marks and snapshots.conditions toggle, free text included; snapshots save, go back and delete,1
-play-state.[s21] Play state: saving, export, import and duplicate.a character keeps its marks beside its gear, and they travel with export, import and duplicate,1
-play-state.[s21] Play state: saving, export, import and duplicate.a ship keeps its marks on its own record; setPlay works from the stored ship,1
-play-state.[s21] Play state: what a character or ship can count.a character counts the sheet's slots, gold and each item from its gear, starting where the gear starts,1
-play-state.[s21] Play state: what a character or ship can count.a ship counts Hull Points per system, Stress and the tokens and limited uses on its cards,1
-play-state.[s21] Play state: what a character or ship can count.core marks point at real rules pages in the wiki (Hit Points, Stress, Hope, Gold),1
-play-state.[s21] Play state: what a character or ship can count.feature trackers and card trackers come from what the character holds,1
-play-state.[s21] Play state: what a character or ship can count.rows of boxes with no boxes are left out (no armor, a ship with no frame yet),1
-play-state.[s21] Tracker routes.#/tracker opens the picker or the last one tracked; #/tracker/characters/<id> and #/tracker/ships/<id> open one,1
-play-state.[s21] Tracker routes.a finished level 1 character opens on the character page like any level; one still being made opens in the creator,1
+play-state.[s21] Play state: marks and snapshots.boxes mark from the left and clear the last one; values stay inside their limits,0
+play-state.[s21] Play state: marks and snapshots.checks the shape of stored play state,0
+play-state.[s21] Play state: marks and snapshots.conditions toggle, free text included; snapshots save, go back and delete,0
+play-state.[s21] Play state: saving, export, import and duplicate.a character keeps its marks beside its gear, and they travel with export, import and duplicate,0
+play-state.[s21] Play state: saving, export, import and duplicate.a ship keeps its marks on its own record; setPlay works from the stored ship,0
+play-state.[s21] Play state: what a character or ship can count.a character counts the sheet's slots, gold and each item from its gear, starting where the gear starts,0
+play-state.[s21] Play state: what a character or ship can count.a ship counts Hull Points per system, Stress and the tokens and limited uses on its cards,0
+play-state.[s21] Play state: what a character or ship can count.core marks point at real rules pages in the wiki (Hit Points, Stress, Hope, Gold),0
+play-state.[s21] Play state: what a character or ship can count.feature trackers and card trackers come from what the character holds,0
+play-state.[s21] Play state: what a character or ship can count.rows of boxes with no boxes are left out (no armor, a ship with no frame yet),0
+play-state.[s21] Tracker routes.#/tracker opens the picker or the last one tracked; #/tracker/characters/<id> and #/tracker/ships/<id> open one,0
+play-state.[s21] Tracker routes.a finished level 1 character opens on the character page like any level; one still being made opens in the creator,0
 resource-trackers.[s5] resource trackers (tokens and counters with an upper limit).Assassin tracks Toxic Concoction tokens only with the Poisoners Guild,0
 resource-trackers.[s5] resource trackers (tokens and counters with an upper limit).classes without a limited resource show none,0
 resource-trackers.[s5] resource trackers (tokens and counters with an upper limit).once-per-rest features get a circle inline after the phrase (one per use),0
@@ -164,6 +164,13 @@ resource-trackers.[s5] resource trackers (tokens and counters with an upper limi
 resource-trackers.[s5] resource trackers (tokens and counters with an upper limit).Seaborne community tracks Know the Tide tokens, one box per level,1
 resource-trackers.[s5] resource trackers (tokens and counters with an upper limit).Warlock tracks Favor (max 6),0
 resource-trackers.[s5] resource trackers (tokens and counters with an upper limit).Witch counts Hex and token rows from the Spellcast trait,0
+rests-loadout.[s22] Loadout and vault.a character's held cards come in the order gained, with Recall Cost,1
+rests-loadout.[s22] Loadout and vault.moves cards: to the vault freely, into a full loadout only by sending one back,1
+rests-loadout.[s22] Loadout and vault.snapshots keep the vault; going back restores it; the shape is checked,1
+rests-loadout.[s22] Loadout and vault.starts with the first five held in the loadout; a sixth card waits in the vault,1
+rests-loadout.[s22] Rests: the buttons clear only the uses that refresh then.a ship's Refuel clears \"Once per Refuel\" uses and nothing else,1
+rests-loadout.[s22] Rests: the buttons clear only the uses that refresh then.a short rest clears \"Once per rest\"; a long rest also \"Once per long rest\"; Hit Points, Stress and Hope stay as marked,1
+rests-loadout.[s22] Rests: the buttons clear only the uses that refresh then.reads the reset from the use label,1
 routes.[s17] Hash routes.an empty, unknown or malformed hash opens the character list,0
 routes.[s17] Hash routes.every route formats and parses back to itself,0
 routes.[s17] Hash routes.formats the documented hashes,0

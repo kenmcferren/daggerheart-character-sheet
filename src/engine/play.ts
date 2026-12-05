@@ -2,7 +2,7 @@ import type { Character } from './character'
 import type { CreationSetup } from './creation'
 import { seedGear, withGear } from './gear'
 import type { Gear } from './library'
-import { HOPE_SLOTS, type Track } from './playState'
+import { HOPE_SLOTS, resetOf, type Track } from './playState'
 import type { Tracker } from './rules'
 import { sheetView } from './sheetView'
 import { SYSTEMS, shipCardsHeld, shipStats, type Ship, type ShipRules } from './ship'
@@ -31,16 +31,16 @@ export function characterTracks(ch: Character, setup: CreationSetup, gear: Gear 
   for (const i of g.items) {
     out.push({ key: `item:${i.entryId ?? i.name}`, label: i.name, section: 'items', kind: 'count', max: null, start: i.qty, wiki: { kind: 'item', name: i.name } })
   }
-  for (const t of view.resourceTrackers) out.push({ key: `res:${t.label}`, label: t.label, section: 'features', kind: 'boxes', max: t.count, start: 0 })
+  for (const t of view.resourceTrackers) out.push({ key: `res:${t.label}`, label: t.label, section: 'features', kind: 'boxes', max: t.count, start: 0, resets: resetOf(t.label) })
   for (const label of view.countBoxes) out.push({ key: `count:${label}`, label, section: 'features', kind: 'count', max: null, start: 0 })
   if (view.companion) out.push({ key: 'companion-stress', label: 'Companion Stress', section: 'features', kind: 'boxes', max: view.companion.stress, start: 0, note: view.companion.name || undefined })
   // Frame trackers (add-tracker ops), then the trackers on held domain cards, each under its card.
   const opIds = new Set(setup.ops.filter((o: Any) => o.op === 'add-tracker').map((o: Any) => String(o.id)))
-  for (const t of st.trackers.filter((x) => opIds.has(x.id))) out.push({ key: `frame:${t.id}`, label: t.label, section: 'features', kind: 'boxes', max: trackerMax(t, view.traits), start: 0 })
+  for (const t of st.trackers.filter((x) => opIds.has(x.id))) out.push({ key: `frame:${t.id}`, label: t.label, section: 'features', kind: 'boxes', max: trackerMax(t, view.traits), start: 0, resets: resetOf(t.label) })
   for (const id of view.domainCardIds) {
     const c: Any = reg.domainCards.get(id)
     for (const t of (c?.trackers ?? []) as Tracker[]) {
-      out.push({ key: `card:${id}:${t.id}`, label: c.name, section: 'features', kind: 'boxes', max: trackerMax(t, view.traits), start: 0, note: t.label, wiki: { kind: 'card', name: c.name } })
+      out.push({ key: `card:${id}:${t.id}`, label: c.name, section: 'features', kind: 'boxes', max: trackerMax(t, view.traits), start: 0, note: t.label, wiki: { kind: 'card', name: c.name }, resets: resetOf(t.label) })
     }
   }
   return out.filter(shown)
@@ -62,7 +62,16 @@ export function shipTracks(rules: ShipRules, ship: Ship): Track[] {
     const card = { kind: 'card' as const, name: c.name }
     if (c.reloadTokens) out.push({ key: `reload:${c.id}`, label: c.name, section: 'tokens', kind: 'boxes', max: c.reloadTokens, start: 0, note: 'Reload Tokens', wiki: card })
     if (c.cardTokens) out.push({ key: `tokens:${c.id}`, label: c.name, section: 'tokens', kind: 'boxes', max: c.cardTokens.max, start: 0, note: `${c.cardTokens.name} Tokens`, wiki: card })
-    if (c.usesPer) out.push({ key: `use:${c.id}`, label: c.name, section: 'tokens', kind: 'boxes', max: 1, start: 0, note: c.usesPer === 'scene' ? 'Once per scene' : 'Once per Refuel', wiki: card })
+    if (c.usesPer) out.push({ key: `use:${c.id}`, label: c.name, section: 'tokens', kind: 'boxes', max: 1, start: 0, note: c.usesPer === 'scene' ? 'Once per scene' : 'Once per Refuel', wiki: card, resets: c.usesPer === 'refuel' ? 'refuel' : undefined })
   }
   return out.filter(shown)
+}
+
+/** The domain cards a character holds, in the order gained, with what the loadout view shows (Series 22). */
+export function heldCards(ch: Character, setup: CreationSetup): { id: string; name: string; level: number | null; recallCost: number | null }[] {
+  const view = sheetView(ch, setup)
+  return view.domainCardIds.map((id) => {
+    const c: Any = setup.registry.domainCards.get(id)
+    return { id, name: c?.name ?? id, level: typeof c?.level === 'number' ? c.level : null, recallCost: typeof c?.recallCost === 'number' ? c.recallCost : null }
+  })
 }

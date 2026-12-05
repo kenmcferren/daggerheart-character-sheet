@@ -8,7 +8,7 @@ import { titleCase } from './util'
 
 type Any = any
 /** One feature or domain card: `owner` finds a feature in the wiki, `wikiName` a card (its pack name, before a class renames it). */
-export type RuleItem = { name?: string; label?: string; owner?: string; rules: string; card?: { wikiName: string; meta: string } }
+export type RuleItem = { name?: string; label?: string; owner?: string; rules: string; card?: { id: string; wikiName: string; meta: string; recallCost?: number } }
 export type RuleGroup = { title: string; wiki?: { kind: WikiKind; name: string }; items: RuleItem[] }
 
 /** The full rules text of everything the character's sheet prints, grouped as the sheet groups it (Series 19 step 5). */
@@ -45,7 +45,7 @@ export function characterRules(ch: Character, setup: CreationSetup): RuleGroup[]
     groups.push({
       title: 'Domain cards', items: cards.map((raw: Any) => {
         const c: Any = classCard(raw, cls)
-        return { name: c.name, rules: c.rules, card: { wikiName: raw.name, meta: `Level ${c.level} · ${titleCase(c.domain)} · ${titleCase(c.typeLabel ?? c.type)} · Recall ${c.recallCost}` } }
+        return { name: c.name, rules: c.rules, card: { id: raw.id, recallCost: c.recallCost, wikiName: raw.name, meta: `Level ${c.level} · ${titleCase(c.domain)} · ${titleCase(c.typeLabel ?? c.type)} · Recall ${c.recallCost}` } }
       }),
     })
   }

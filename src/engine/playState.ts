@@ -8,12 +8,16 @@ export interface PlayMarks {
   values: Record<string, number>
   /** Conditions on now: the SRD ones and any free text the player adds. */
   conditions: string[]
+  /** Domain cards the player moved to the vault (Series 22). Missing = none moved: the loadout is the first five held. */
+  vault?: string[]
 }
 export interface PlaySnapshot extends PlayMarks { id: string; name: string; savedAt: string }
 export interface PlayState extends PlayMarks { snapshots: PlaySnapshot[] }
 
 export const CONDITIONS = ['Hidden', 'Restrained', 'Vulnerable'] as const
 export const HOPE_SLOTS = 6
+/** Domain cards a loadout holds at most (subclass, ancestry and community cards don't count). */
+export const LOADOUT_MAX = 5
 
 export const emptyPlay = (): PlayState => ({ values: {}, conditions: [], snapshots: [] })
 
@@ -34,6 +38,15 @@ export interface Track {
   wiki?: { kind: 'item' | 'card' | 'feature'; name: string; owner?: string }
   /** A rules page for a core mark, as a wiki address ("page/section"), when it has no pack name to look up. */
   rule?: string
+  /** When its boxes clear by themselves (Series 22): a short or long rest ('rest'), a long rest only, or a ship's Refuel. */
+  resets?: Reset
+}
+
+export type Reset = 'rest' | 'long-rest' | 'refuel'
+/** A use tracker's reset, read from its label ("Once per rest", "Once per long rest"); anything else clears by hand. */
+export function resetOf(label: string | undefined): Reset | undefined {
+  const l = (label ?? '').trim().toLowerCase()
+  return l === 'once per rest' ? 'rest' : l === 'once per long rest' ? 'long-rest' : l === 'once per refuel' ? 'refuel' : undefined
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -42,6 +55,7 @@ const marksProblems = (m: Record<string, unknown>, at: string): string[] => {
   const errs: string[] = []
   if (!isObj(m.values) || !Object.values(m.values).every(isCount)) errs.push(`${at}.values must map names to whole numbers`)
   if (!Array.isArray(m.conditions) || !m.conditions.every((c) => typeof c === 'string')) errs.push(`${at}.conditions must be a list of names`)
+  if (m.vault !== undefined && (!Array.isArray(m.vault) || !m.vault.every((c) => typeof c === 'string'))) errs.push(`${at}.vault must be a list of card ids`)
   return errs
 }
 
@@ -76,14 +90,58 @@ export function toggleCondition(p: PlayState, name: string): PlayState {
 
 /** Saves the marks now as a snapshot, newest first. */
 export function saveSnapshot(p: PlayState, name: string, savedAt: string, id: string): PlayState {
-  const snap: PlaySnapshot = { id, name: name.trim() || 'Saved state', savedAt, values: { ...p.values }, conditions: [...p.conditions] }
+  const snap: PlaySnapshot = { id, name: name.trim() || 'Saved state', savedAt, values: { ...p.values }, conditions: [...p.conditions], ...(p.vault ? { vault: [...p.vault] } : {}) }
   return { ...p, snapshots: [snap, ...p.snapshots] }
 }
 
 /** Goes back to a snapshot: its marks replace the current ones; the snapshot list stays as it is. */
 export function restoreSnapshot(p: PlayState, id: string): PlayState {
   const s = p.snapshots.find((x) => x.id === id)
-  return s ? { ...p, values: { ...s.values }, conditions: [...s.conditions] } : p
+  if (!s) return p
+  const { vault: _now, ...rest } = p
+  return { ...rest, values: { ...s.values }, conditions: [...s.conditions], ...(s.vault ? { vault: [...s.vault] } : {}) }
 }
 
 export const deleteSnapshot = (p: PlayState, id: string): PlayState => ({ ...p, snapshots: p.snapshots.filter((x) => x.id !== id) })
+
+/**
+ * Rests and Refuel (Series 22, owner D1 B and D5): they only clear the use boxes that refresh then. A short rest clears
+ * "Once per rest"; a long rest also "Once per long rest"; a ship's Refuel clears "Once per Refuel". The player clears
+ * Hit Points, Stress, Armor and Hope by hand.
+ */
+export function rest(p: PlayState, tracks: Track[], kind: 'short' | 'long' | 'refuel'): PlayState {
+  const clears = (r: Reset | undefined) => (kind === 'refuel' ? r === 'refuel' : r === 'rest' || (kind === 'long' && r === 'long-rest'))
+  const values = { ...p.values }
+  for (const t of tracks) if (clears(t.resets)) values[t.key] = 0
+  return { ...p, values }
+}
+
+/**
+ * The loadout and vault now, from the domain cards held (in the order gained). Cards the player moved to the vault stay
+ * there; the rest fill the loadout in order, and any past five wait in the vault (a card gained with a full loadout).
+ */
+export function loadoutOf(p: PlayMarks | null | undefined, held: string[]): { loadout: string[]; vault: string[] } {
+  const moved = new Set(p?.vault ?? [])
+  const free = held.filter((id) => !moved.has(id))
+  const loadout = free.slice(0, LOADOUT_MAX)
+  return { loadout, vault: held.filter((id) => !loadout.includes(id)) }
+}
+
+/**
+ * Moves a card between loadout and vault (owner D3: no Stress is marked for the player). Into a full loadout it needs a
+ * card to send back (`swapOut`); without one nothing changes. The vault is stored whole, so the split stays as shown.
+ */
+export function moveCard(p: PlayState, held: string[], id: string, to: 'loadout' | 'vault', swapOut?: string): PlayState {
+  const { loadout } = loadoutOf(p, held)
+  if (!held.includes(id)) return p
+  let next = loadout.filter((x) => x !== id)
+  if (to === 'loadout') {
+    if (loadout.includes(id)) return p
+    if (next.length >= LOADOUT_MAX) {
+      if (!swapOut || !next.includes(swapOut)) return p
+      next = next.filter((x) => x !== swapOut)
+    }
+    next = [...next, id]
+  } else if (!loadout.includes(id)) return p
+  return { ...p, vault: held.filter((x) => !next.includes(x)) }
+}
