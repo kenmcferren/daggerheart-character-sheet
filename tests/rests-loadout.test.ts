@@ -7,6 +7,8 @@ import {
 } from '../src/engine/playState'
 import { loadPacks } from '../src/engine/packs'
 import { newShip, shipRulesFrom, type Ship } from '../src/engine/ship'
+import { characterRules } from '../src/ui/ruleGroups'
+import { sheetView } from '../src/engine/sheetView'
 import { equipped } from './lib/levelup-paths'
 import { ARMS, SF_ARMS } from './lib/packs'
 
@@ -98,5 +100,29 @@ describe('[s22] Loadout and vault', () => {
     const pre = cards.find((c) => c.id === 'premonition')!
     expect(pre.name).toBe('Premonition')
     expect(typeof pre.recallCost).toBe('number')
+  })
+})
+
+describe('[s22] Tracker References and headings', () => {
+  it('the Domain cards group carries the id and Recall Cost of each card, so Loadout and Vault split it exactly', () => {
+    const ch = equipped()
+    ch.choices.domainCardIds = [...ch.choices.domainCardIds, 'scramble', 'premonition', 'book-of-sitil', 'book-of-vagras']
+    const group = characterRules(ch, setup).find((g) => g.title === 'Domain cards')!
+    const ids = group.items.map((f) => f.card!.id)
+    expect(new Set(ids)).toEqual(new Set(ch.choices.domainCardIds))
+    for (const f of group.items) expect(typeof f.card!.recallCost).toBe('number')
+    const held = heldCards(ch, setup).map((c) => c.id)
+    const { loadout, vault } = loadoutOf(emptyPlay(), held)
+    expect([loadout.length, vault.length]).toEqual([5, 1])
+    expect(new Set([...loadout, ...vault])).toEqual(new Set(ids))
+  })
+
+  it('the Traits and Experiences headings point at real wiki pages; the sheet view gives all six traits and the experiences', () => {
+    const wiki = JSON.parse(readFileSync('src/wiki/wiki.json', 'utf8'))
+    const pages: { id: string }[] = Array.isArray(wiki.pages ?? wiki) ? (wiki.pages ?? wiki) : Object.values(wiki.pages ?? wiki)
+    for (const id of ['srd-traits', 'srd-experiences']) expect(pages.some((p) => p.id === id), id).toBe(true)
+    const v = sheetView(equipped(), setup)
+    expect(Object.keys(v.traits).sort()).toEqual(['agility', 'finesse', 'instinct', 'knowledge', 'presence', 'strength'])
+    expect(v.experiences.map((e) => [e.text, e.bonus])).toEqual([['Sailor', 2], ['Liar', 2]])
   })
 })

@@ -164,13 +164,15 @@ resource-trackers.[s5] resource trackers (tokens and counters with an upper limi
 resource-trackers.[s5] resource trackers (tokens and counters with an upper limit).Seaborne community tracks Know the Tide tokens, one box per level,1
 resource-trackers.[s5] resource trackers (tokens and counters with an upper limit).Warlock tracks Favor (max 6),0
 resource-trackers.[s5] resource trackers (tokens and counters with an upper limit).Witch counts Hex and token rows from the Spellcast trait,0
-rests-loadout.[s22] Loadout and vault.a character's held cards come in the order gained, with Recall Cost,1
-rests-loadout.[s22] Loadout and vault.moves cards: to the vault freely, into a full loadout only by sending one back,1
-rests-loadout.[s22] Loadout and vault.snapshots keep the vault; going back restores it; the shape is checked,1
-rests-loadout.[s22] Loadout and vault.starts with the first five held in the loadout; a sixth card waits in the vault,1
-rests-loadout.[s22] Rests: the buttons clear only the uses that refresh then.a ship's Refuel clears \"Once per Refuel\" uses and nothing else,1
-rests-loadout.[s22] Rests: the buttons clear only the uses that refresh then.a short rest clears \"Once per rest\"; a long rest also \"Once per long rest\"; Hit Points, Stress and Hope stay as marked,1
-rests-loadout.[s22] Rests: the buttons clear only the uses that refresh then.reads the reset from the use label,1
+rests-loadout.[s22] Loadout and vault.a character's held cards come in the order gained, with Recall Cost,0
+rests-loadout.[s22] Loadout and vault.moves cards: to the vault freely, into a full loadout only by sending one back,0
+rests-loadout.[s22] Loadout and vault.snapshots keep the vault; going back restores it; the shape is checked,0
+rests-loadout.[s22] Loadout and vault.starts with the first five held in the loadout; a sixth card waits in the vault,0
+rests-loadout.[s22] Rests: the buttons clear only the uses that refresh then.a ship's Refuel clears \"Once per Refuel\" uses and nothing else,0
+rests-loadout.[s22] Rests: the buttons clear only the uses that refresh then.a short rest clears \"Once per rest\"; a long rest also \"Once per long rest\"; Hit Points, Stress and Hope stay as marked,0
+rests-loadout.[s22] Rests: the buttons clear only the uses that refresh then.reads the reset from the use label,0
+rests-loadout.[s22] Tracker References and headings.the Domain cards group carries the id and Recall Cost of each card, so Loadout and Vault split it exactly,0
+rests-loadout.[s22] Tracker References and headings.the Traits and Experiences headings point at real wiki pages; the sheet view gives all six traits and the experiences,0
 routes.[s17] Hash routes.an empty, unknown or malformed hash opens the character list,0
 routes.[s17] Hash routes.every route formats and parses back to itself,0
 routes.[s17] Hash routes.formats the documented hashes,0
