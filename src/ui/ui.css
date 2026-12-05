@@ -374,6 +374,11 @@ details.cat > summary + * { margin-top: 6px; }
 .trk-bar .hint { margin: 0; font-size: 13px; }
 .trk-bar button { white-space: nowrap; }
 .trk-bar-gap { flex: 1; }
+.trk-traits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 6px 0 4px; }
+.trk-traits div { border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; text-align: center; }
+.trk-traits small { display: block; font-size: 12px; color: var(--muted); text-transform: capitalize; }
+.trk-traits strong { font-size: 18px; }
+.trk-exp strong { font-size: 16px; flex: none; }
 .trk-rests { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .trk-rests small { color: var(--muted); font-size: 13px; }
 .trk-away .trk-label, .trk-away .trk-boxes { opacity: .55; }

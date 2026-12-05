@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { Character } from '../engine/character'
+import { TRAITS, type Character } from '../engine/character'
 import type { Gear } from '../engine/library'
 import { characterTracks, heldCards, shipTracks } from '../engine/play'
 import {
@@ -22,7 +22,7 @@ import { Section } from './common'
  * The play tracker (Series 21, layout C, owner 2026-12-04). A phone shows one section at a time with a switch; a
  * desktop shows the counting sections side by side and References in a sidebar that can be hidden. Marks save as
  * you go; "Save state" keeps a snapshot to go back to (no undo or history, owner D2). Nothing here prints (D3 B).
- * Characters: Marks, Items, Features. Ships (D4 B): Hull, Tokens.
+ * Characters: Marks (traits on top), Features (experiences on top), Items (owner 2026-12-05). Ships (D4 B): Hull, Tokens.
  * Series 22: Short rest and Long rest buttons clear only the per-rest uses (owner D1 B); References split the domain
  * cards into Loadout and Vault (D3; the player marks any Recall Cost in Stress).
  */
@@ -40,6 +40,7 @@ const lastWho = (): Who | null => {
   const [k, ...rest] = v.split('/')
   return k === 'ships' ? { kind: 'ship', id: rest.join('/') } : { kind: 'character', id: k === 'characters' ? rest.join('/') : v }
 }
+const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`)
 const shipName = (s: Ship) => s.name || `Unnamed ${s.role === 'hub' ? 'Hub Ship' : 'Solo Flier'}`
 const className = (c: Character) => (setupOf(c).registry.classes.get(c.choices.classId ?? '') as { name?: string } | undefined)?.name ?? ''
 
@@ -126,10 +127,11 @@ function CharacterTracker({ lineageId }: { lineageId: string }) {
   const got = loaded && loaded !== 'missing' ? loaded : null
   const setup = useMemo(() => (got ? setupOf(got.ch) : null), [got])
   const tracks = useMemo(() => (got && setup ? characterTracks(got.ch, setup, got.gear) : []), [got, setup])
-  const stats = useMemo(() => (got && setup ? sheetView(withGear(got.ch, got.gear), setup).stats : null), [got, setup])
+  const view = useMemo(() => (got && setup ? sheetView(withGear(got.ch, got.gear), setup) : null), [got, setup])
+  const stats = view?.stats ?? null
   const held = useMemo(() => (got && setup ? heldCards(got.ch, setup).map((c) => c.id) : []), [got, setup])
   if (loaded === 'missing') return <Missing what="character" />
-  if (!got || !setup || !stats) return <Opening />
+  if (!got || !setup || !view || !stats) return <Opening />
 
   const vault = new Set(loadoutOf(play, held).vault)
   const away = (t: Track) => t.key.startsWith('card:') && vault.has(t.key.split(':')[1])
@@ -143,6 +145,10 @@ function CharacterTracker({ lineageId }: { lineageId: string }) {
       actions={<Rests kinds={[['short', 'Short rest'], ['long', 'Long rest']]} tracks={tracks} play={play} change={change} />}
       sections={[
         ['marks', 'Marks', <>
+          <h3><a className="wiki-link" href="#/wiki/srd-traits">Traits</a></h3>
+          <div className="trk-traits">
+            {TRAITS.map((t) => <div key={t}><small>{t}</small><strong>{signed(view.traits[t] ?? 0)}</strong></div>)}
+          </div>
           <h3>Marks</h3>{of('marks')}
           <h3><a className="wiki-link" href="#/wiki/srd-core-mechanics-conditions">Conditions</a></h3>
           <div className="trk-chips">
@@ -158,8 +164,14 @@ function CharacterTracker({ lineageId }: { lineageId: string }) {
           </div>
           <p className="hint">Tap a condition to clear it. Ones you add stay listed while they are on.</p>
         </>],
+        ['features', 'Features', <>
+          <h3><a className="wiki-link" href="#/wiki/srd-experiences">Experiences</a></h3>
+          {view.experiences.length ? view.experiences.map((e, i) => (
+            <div key={i} className="trk-row trk-exp"><span className="trk-label">{e.text}{e.note && <small>{e.note}</small>}</span><strong>{signed(e.bonus)}</strong></div>
+          )) : <p className="hint">No experiences yet.</p>}
+          <h3>Feature trackers</h3>{features.length ? features : <p className="hint">Nothing on this character's features or cards needs counting.</p>}
+        </>],
         ['items', 'Items', <><h3>Gold and items</h3>{of('items')}<p className="hint">Counts start from your gear. Changing them here leaves the gear and the printed sheet as they are.</p></>],
-        ['features', 'Features', <><h3>Feature trackers</h3>{features.length ? features : <p className="hint">Nothing on this character's features or cards needs counting.</p>}</>],
       ]}
       refs={<CharacterRules ch={withGear(got.ch, got.gear)} setup={setup} title="References" hint={false}
         domainCards={(g) => <LoadoutCards g={g} held={held} play={play} change={change} />} />}
