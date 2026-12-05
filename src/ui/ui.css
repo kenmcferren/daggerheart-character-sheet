@@ -107,11 +107,13 @@ table.hull .stepper span { min-width: 1.5em; text-align: center; }
 .gear .meta-inline { color: var(--muted); font-size: 13px; }
 .gear .gear-detail { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
 
-/* Collapsible categories: centered title with a rule line on either side */
+/* Collapsible categories: left-aligned title (owner, 2026-12-04), optional muted note, then a rule line to the right edge */
 details.cat { margin: 14px 0; }
-details.cat > summary { display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; font-weight: 600; }
+details.cat > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; font-weight: 600; }
 details.cat > summary::-webkit-details-marker { display: none; }
-details.cat > summary::before, details.cat > summary::after { content: ''; flex: 1; border-top: 1px solid var(--border); }
+details.cat > summary::after { content: ''; flex: 1; min-width: 16px; border-top: 1px solid var(--border); }
+details.cat > summary span { flex: none; }
+.cat-note { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; font-size: 13px; color: var(--muted); }
 details.cat > summary span::after { content: ' \25BE'; color: var(--muted); }
 details.cat:not([open]) > summary span::after { content: ' \25B8'; }
 details.cat > summary + * { margin-top: 10px; }
@@ -393,3 +395,12 @@ details.cat > summary + * { margin-top: 6px; }
   .trk-bar { bottom: var(--tabbar-h); margin: 12px -12px 0; padding: 8px 12px; }
   .trk-states { bottom: calc(var(--tabbar-h) + 54px); }
 }
+
+/* Gear filter (2026-12-04): floats under the app header while the gear list scrolls. 16px text so phones don't zoom on focus. */
+.gear-search { position: sticky; top: 56px; z-index: 20; margin: 0 -8px 8px; padding: 8px; background: var(--bg); border-bottom: 1px solid var(--border); }
+.panel .gear-search { background: var(--panel); }
+.gear-search input { width: 100%; box-sizing: border-box; padding: 9px 36px 9px 12px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 16px; background: var(--bg); color: var(--text); }
+.gear-search input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.gear-search input::-webkit-search-cancel-button { display: none; }
+.gear-search-clear { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); border: 0; background: none; padding: 4px 8px; font-size: 20px; line-height: 1; color: var(--muted); cursor: pointer; }
+@media (max-width: 760px) { .gear-search { top: 52px; margin: 0 -12px 8px; padding: 6px 12px; } .gear-search-clear { right: 18px; } }

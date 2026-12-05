@@ -197,16 +197,41 @@ export function TraitsStep({ ch, update }: Ctx) {
   )
 }
 
-/** Weapon and armor pickers. Shows the character's tier (plus anything already chosen) unless "all tiers" is ticked; "No weapon" / "No armor" are real choices. */
-export function GearPicker(ctx: Ctx) {
+/** Gear filter: every word typed must appear somewhere in the item's text (case ignored). */
+const gearMatch = (q: string, ...parts: unknown[]) => {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean)
+  if (!words.length) return true
+  const hay = parts.filter((p) => p !== undefined && p !== null && p !== '').join(' ').toLowerCase()
+  return words.every((w) => hay.includes(w))
+}
+
+/** The floating filter box at the top of the gear picker; it sticks under the app header while the list scrolls. */
+function GearSearch({ q, setQ }: { q: string; setQ: (v: string) => void }) {
+  return (
+    <div className="gear-search">
+      <input type="search" value={q} placeholder="Filter gear (e.g. Strength, Close, Heavy)" aria-label="Filter gear" enterKeyHint="search"
+        onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setQ('') }} />
+      {q && <button type="button" className="gear-search-clear" aria-label="Clear filter" onClick={() => setQ('')}>×</button>}
+    </div>
+  )
+}
+
+/** Weapon and armor pickers. Shows the character's tier (plus anything already chosen) unless "all tiers" is ticked; "No weapon" / "No armor" are real choices.
+ *  Sections start collapsed; with `query` set (the Equipment step owns the box) or typed into its own box, only matching items show and their sections open. */
+export function GearPicker(ctx: Ctx & { query?: string }) {
   const { ch, setup, update } = ctx
+  const [ownQ, setOwnQ] = useState('')
+  const q = (ctx.query ?? ownQ).trim()
   const tier = tierOf(ch.level)
   const [allTiers, setAllTiers] = useState(false)
   const { entries: weapons, builder } = weaponPool(setup)
   const armor = armorPool(setup)
   const ids = ch.choices.equipmentIds
   const has = (id: string) => ids.includes(id)
-  const shown = (e: A) => allTiers || e.tier === undefined || e.tier === tier || has(e.id)
+  const inTier = (e: A) => allTiers || e.tier === undefined || e.tier === tier || has(e.id)
+  const wText = (w: A) => [w.name, w.tier && `tier ${w.tier}`, w.burden, w.trait, w.range, w.damage, w.damageType, w.feature]
+  const aText = (a: A) => [a.name, a.tier && `tier ${a.tier}`, 'armor', `armor score ${a.armorScore}`, a.feature]
+  const shown = (e: A) => inTier(e) && gearMatch(q, ...(e.armorScore !== undefined ? aText(e) : wText(e)))
   const byTier = (x: A, y: A) => (x.tier ?? 0) - (y.tier ?? 0)
   const noWeapon = !weapons.some((w) => has(w.id))
   const noArmor = !armor.some((a) => has(a.id))
@@ -248,34 +273,41 @@ export function GearPicker(ctx: Ctx) {
   )
   const slotOf = (w: A) => (w.weaponSlot === 'secondary' ? 'secondary' : w.weaponSlot === 'wheelchair' ? 'wheelchair' : 'primary')
   const list = (slot: string) => weapons.filter((w) => slotOf(w) === slot && shown(w)).sort(byTier)
+  const picked = (es: A[]) => es.filter((e) => has(e.id)).map((e) => e.name).join(', ')
+  const pickedSlot = (slot: string) => picked(weapons.filter((w) => slotOf(w) === slot))
+  const armorShown = armor.filter(shown).sort(byTier)
+  const weaponHits = !builder && (['primary', 'secondary', 'wheelchair'] as const).some((s) => list(s).length > 0)
+  const none = q && !weaponHits && !armorShown.length
   return (
     <>
+      {ctx.query === undefined && <GearSearch q={ownQ} setQ={setOwnQ} />}
       <label className="check"><input type="checkbox" checked={allTiers} onChange={(e) => setAllTiers(e.target.checked)} /> Show every tier{allTiers ? '' : ` (now only Tier ${tier}, plus anything already chosen)`}</label>
       <h3>Weapons</h3>
       <p className="hint">Choose no weapon, one two-handed primary weapon, or a one-handed primary and {secondarySlots(ch, setup) > 1 ? 'a one-handed secondary. Four-armed: a primary of either size plus up to two one-handed secondaries.' : 'a one-handed secondary.'}</p>
       {builder ? <Builder ctx={ctx} id={builder} /> : (
         <>
-          <div className="gearlist"><GearRow name="No weapon" selected={noWeapon} onPick={() => toggleW(null as unknown as A)} /></div>
-          <Section title="Primary"><div className="gearlist">{list('primary').map(wRow)}</div></Section>
-          <Section title="Secondary"><div className="gearlist">{list('secondary').map(wRow)}</div></Section>
-          {list('wheelchair').length > 0 && <Section title="Wheelchair"><div className="gearlist">{list('wheelchair').map(wRow)}</div></Section>}
+          {!q && <div className="gearlist"><GearRow name="No weapon" selected={noWeapon} onPick={() => toggleW(null as unknown as A)} /></div>}
+          {(['primary', 'secondary', 'wheelchair'] as const).map((slot) => (list(slot).length > 0 || (!q && slot !== 'wheelchair')) && (
+            <Section key={slot} title={titleCase(slot)} note={pickedSlot(slot)} open={!!q}><div className="gearlist">{list(slot).map(wRow)}</div></Section>
+          ))}
         </>
       )}
-      <Section title="Armor">
+      {(!q || armorShown.length > 0) && <Section title="Armor" note={noArmor ? 'No armor' : picked(armor)} open={!!q}>
         <div className="gearlist">
-          <GearRow name="No armor" selected={noArmor} onPick={() => pickArmor(null)} />
-          {armor.filter(shown).sort(byTier).map((a: A) => (
+          {!q && <GearRow name="No armor" selected={noArmor} onPick={() => pickArmor(null)} />}
+          {armorShown.map((a: A) => (
             <GearRow key={a.id} name={a.name} selected={has(a.id)} onPick={() => pickArmor(a.id)} wiki
               meta={[tierMeta(a), `Thresholds ${a.majorThreshold}/${a.severeThreshold} (+level) · Armor Score ${a.armorScore}`].filter(Boolean).join(' · ')} detail={a.feature} />
           ))}
         </div>
-      </Section>
+      </Section>}
+      {none && <p className="hint">No weapons or armor match “{q}”{allTiers ? '' : ` in Tier ${tier}; tick “Show every tier” to search the rest`}.</p>}
     </>
   )
 }
 
 /** Inventory picker for the Starheart Consumables option: one subsection per type, each item tagged with its roll number. */
-function ConsumablesPicker({ cr, setup, update }: Ctx) {
+function ConsumablesPicker({ cr, setup, update, query: q = '' }: Ctx & { query?: string }) {
   const picked = cr.consumables ?? []
   const toggle = (id: string) => update((_, x) => { const cur = x.consumables ?? []; x.consumables = cur.includes(id) ? cur.filter((i) => i !== id) : [...cur, id] })
   return (
@@ -283,10 +315,12 @@ function ConsumablesPicker({ cr, setup, update }: Ctx) {
       <h3>Consumables</h3>
       <p className="hint">Optional: add any consumables to your inventory. The number is the item's roll number within its type.</p>
       {Object.entries(CONSUMABLE_LABEL).map(([type, label]) => {
-        const items = setup.consumables.filter((c) => c.type === type).sort((a, b) => a.number - b.number)
+        const all = setup.consumables.filter((c) => c.type === type)
+        const items = all.filter((c) => gearMatch(q, c.name, c.rules, label)).sort((a, b) => a.number - b.number)
         if (!items.length) return null
+        const n = all.filter((c) => picked.includes(c.id)).length
         return (
-          <Section key={type} title={label}>
+          <Section key={type} title={label} note={n ? `${n} picked` : ''} open={!!q}>
             <div className="grid">
               {items.map((c) => <Choice key={c.id} title={`${c.number}. ${c.name}`} meta={c.rules} selected={picked.includes(c.id)} onPick={() => toggle(c.id)} />)}
             </div>
@@ -310,35 +344,43 @@ function GearResetNote({ lineageId }: { lineageId: string }) {
   )
 }
 
-export function EquipmentStep(ctx: Ctx) {
+const POTIONS = [
+  { id: 'health', title: 'Minor Health Potion', meta: 'Clear 1d4 Hit Points' },
+  { id: 'stamina', title: 'Minor Stamina Potion', meta: 'Clear 1d4 Stress' },
+] as const
+
+/** The wizard calls step functions directly, so the filter's state lives in a component of its own. */
+export const EquipmentStep = (ctx: Ctx) => <EquipmentBody {...ctx} />
+
+function EquipmentBody(ctx: Ctx) {
   const { ch, cr, setup, update } = ctx
   const cls: A = ch.choices.classId ? setup.registry.classes.get(ch.choices.classId) : null
+  const [query, setQuery] = useState('')
+  const q = query.trim()
+  const stims = setup.startingStims.filter((s) => gearMatch(q, s.name, s.rules, 'stim'))
+  const potions = POTIONS.filter((p) => gearMatch(q, p.title, p.meta, 'potion'))
   return (
     <>
       <GearResetNote lineageId={ch.lineageId} />
-      <GearPicker {...ctx} />
-      {setup.startingStims.length > 0 && (['potion', 'potion2'] as const).map((k, n) => (
-        <Section key={k} title={n === 0 ? 'Starting stim (first of two)' : 'Starting stim (second of two)'}>
+      <GearSearch q={query} setQ={setQuery} />
+      <GearPicker {...ctx} query={q} />
+      {stims.length > 0 && (['potion', 'potion2'] as const).map((k, n) => (
+        <Section key={k} title={n === 0 ? 'Starting stim (first of two)' : 'Starting stim (second of two)'} note={setup.startingStims.find((s) => s.id === cr[k])?.name} open={!!q}>
           <div className="grid">
-            {setup.startingStims.map((s) => (
+            {stims.map((s) => (
               <Choice key={s.id} title={s.name} meta={s.rules} selected={cr[k] === s.id} onPick={() => update((_, x) => { x[k] = s.id })} />
             ))}
           </div>
         </Section>
       ))}
-      {!setup.startingStims.length && (
-      <Section title="Starting potion">
+      {!setup.startingStims.length && potions.length > 0 && (
+      <Section title="Starting potion" note={POTIONS.find((p) => p.id === cr.potion)?.title} open={!!q}>
         <div className="grid">
-          {(
-            <>
-              <Choice title="Minor Health Potion" meta="Clear 1d4 Hit Points" selected={cr.potion === 'health'} onPick={() => update((_, x) => { x.potion = 'health' })} />
-              <Choice title="Minor Stamina Potion" meta="Clear 1d4 Stress" selected={cr.potion === 'stamina'} onPick={() => update((_, x) => { x.potion = 'stamina' })} />
-            </>
-          )}
+          {potions.map((p) => <Choice key={p.id} title={p.title} meta={p.meta} selected={cr.potion === p.id} onPick={() => update((_, x) => { x.potion = p.id })} />)}
         </div>
       </Section>
       )}
-      {setup.consumables.length > 0 && <ConsumablesPicker {...ctx} />}
+      {setup.consumables.length > 0 && <ConsumablesPicker {...ctx} query={q} />}
       <h3>Class item</h3>
       {cls && <p className="hint">Options for {cls.name}: {cls.classItems}</p>}
       <label>Your class item<input value={cr.classItem} onChange={(e) => update((_, x) => { x.classItem = e.target.value })} /></label>

@@ -116,11 +116,11 @@ export function GearRow({ selected, onPick, name, meta, detail, wiki, children }
   )
 }
 
-/** A collapsible category (open by default) with a centered title and a rule line on either side. */
-export function Section({ title, open = true, children }: { title: ReactNode; open?: boolean; children: ReactNode }) {
+/** A collapsible category (open by default): left-aligned title, an optional muted note (what is picked inside), then a rule line. */
+export function Section({ title, note, open = true, children }: { title: ReactNode; note?: ReactNode; open?: boolean; children: ReactNode }) {
   return (
     <details className="cat" open={open}>
-      <summary><span>{title}</span></summary>
+      <summary><span>{title}</span>{note && <small className="cat-note">{note}</small>}</summary>
       {children}
     </details>
   )

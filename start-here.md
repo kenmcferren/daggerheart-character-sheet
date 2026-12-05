@@ -16,4 +16,5 @@ Daggerheart guided character creation/level-up website, now an installable web a
 ## Very next action
 - Series 21 (play tracker) in `Docs/plan.md`: steps 1-5 done (layout C plus References; engine `src/engine/play.ts` + `playState.ts`, format in `Docs/save-format.md`; character and ship trackers in `src/ui/Tracker.tsx`; "Track at the table" buttons and wiki links; finished level 1 characters open on the character page); next is step 6 (tests, owner live check, needs commit and push).
 - Series 20 (consumables in the gear dialog) steps 1-4 done, committed and pushed: `Docs/plan.md`. Next: the owner live check.
+- Interjection 2026-12-04 (committed and pushed): gear picker sections start collapsed with what is picked shown in the header; section titles left-aligned app-wide; floating gear filter box (`GearSearch` in `src/ui/steps.tsx`). Checked in the dev preview at desktop and phone size; owner live check pending.
 - Still open from Series 17's live check: install and airplane-mode use on a real device (long-term "Live checks never done").
