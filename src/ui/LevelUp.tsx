@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { StepPanel } from './StepPanel'
 import { TRAITS, type AdvancementRecord, type Character, type LevelRecord, type Trait } from '../engine/character'
 import {
   ADVANCEMENTS_PER_LEVEL, COMPANION_SUBCLASS, STANCE_SUBCLASS, afterAdvancements, applyLevelUp, companionOptionCount, domainCardProblem, extrasOf, levelUpStages, optionAvailability,
@@ -46,6 +47,11 @@ export function LevelUp({ from, onDone, onCancel }: Props) {
       .map((c) => classCard(c, cls))
       .sort((a, b) => a.level - b.level || a.domain.localeCompare(b.domain) || a.name.localeCompare(b.name))
   const cardName = (id: string | undefined) => { const c = id ? reg.domainCards.get(id) : undefined; return c ? classCard(c as any, cls).name : undefined }
+  const picks: Record<string, string | undefined> = {
+    achievement: draft.newExperience || undefined,
+    advancements: draft.advancements.length ? `${draft.advancements.length} chosen` : undefined,
+    cards: cardName(draft.newCardId),
+  }
   const domainOrder = [...classDomains(cls, Object.keys(prev.subclassRanks), reg), ...(prev.multiclass ? [prev.multiclass.domainId] : [])]
 
   async function confirm() {
@@ -65,17 +71,8 @@ export function LevelUp({ from, onDone, onCancel }: Props) {
         <span className="status">Tier {tier}. Level {from.level} stays saved as its own version.</span>
       </header>
       <div className="layout">
-        <nav aria-label="Level-up steps">
-          <ol>
-            {steps.map((s, i) => (
-              <li key={s}>
-                <button type="button" className={`step ${i === at ? 'current' : i < at ? 'done' : 'todo'}`} title={titles[s]} aria-label={`${i + 1}. ${titles[s]}`} disabled={i > at} aria-current={i === at ? 'step' : undefined} onClick={() => setAt(i)}>
-                  <span className="dot" aria-hidden>{i < at ? '✓' : i + 1}</span><span className="label">{titles[s]}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
+        <StepPanel label="Level-up steps" at={at} onGo={setAt} done={{ count: at, of: steps.length - 1 }} line={`Level ${from.level} → ${level}`}
+          steps={steps.map((s, i) => ({ id: s, title: titles[s], state: i === at ? 'current' : i < at ? 'done' : 'todo', disabled: i > at, pick: picks[s] }))} />
         <main>
           <h2>{titles[step]}</h2>
 

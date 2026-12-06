@@ -66,10 +66,15 @@ export function Review({ ctx, issues, steps, onJump, onHome, extra }: { ctx: Ctx
       </dl>
       <section className="panel">
         <h3>Starting numbers</h3>
-        <p>Level {stats.level} · Evasion {stats.evasion} · Hit Points {stats.hitPoints} · Stress {stats.stress} · Hope {stats.hope} · Proficiency {stats.proficiency}</p>
-        <p>Thresholds {stats.majorThreshold} / {stats.severeThreshold} · Armor Score {stats.armorScore}</p>
-        <p>Kit: {stats.kit.join('; ')}</p>
-        <p>Downtime moves: {stats.downtimeMoves.map((m) => m.name).join(', ')}</p>
+        <div className="stat-tiles">
+          {([['Level', stats.level], ['Evasion', stats.evasion], ['Hit Points', stats.hitPoints], ['Stress', stats.stress], ['Hope', stats.hope], ['Proficiency', stats.proficiency], ['Armor Score', stats.armorScore], ['Thresholds', `${stats.majorThreshold} / ${stats.severeThreshold}`]] as const).map(([k, v]) => (
+            <div key={k}><small>{k}</small><strong>{v}</strong></div>
+          ))}
+        </div>
+        <div className="stat-lines">
+          <p><strong>Kit:</strong> {stats.kit.join('; ')}</p>
+          <p><strong>Downtime moves:</strong> {stats.downtimeMoves.map((m) => m.name).join(', ')}</p>
+        </div>
       </section>
       <PdfPreview ch={shown} setup={setup} />
       {extra}

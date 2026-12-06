@@ -3,6 +3,8 @@ import { validateCreation } from '../engine/rules'
 import type { CreationSetup, WizardStep } from '../engine/creation'
 import type { Character } from '../engine/character'
 import { StepIssues, type Ctx } from './common'
+import { StepPanel, StepSummary } from './StepPanel'
+import { creationNumbers, creationPicks } from './stepPicks'
 import { Review } from './Review'
 import { REVIEW, issueStep } from './util'
 import {
@@ -35,25 +37,17 @@ export function Wizard({ ch, setup, update, onHome, opened, reviewExtra }: {
   const state = (i: number) => (i === at ? 'current' : i > furthest ? 'todo' : by(all[i].id).length ? 'issue' : 'done')
   const doneCount = steps.filter((s, i) => i <= furthest && !by(s.id).length).length
   const canNext = cur.id === REVIEW || by(cur.id).length === 0
+  const picks = useMemo(() => creationPicks(ch, setup), [ch, setup])
+  const numbers = useMemo(() => creationNumbers(ch, setup), [ch, setup])
   const withQuestions = [setup.frame, ...setup.supplements].filter((f) => f?.sessionZeroQuestions?.length)
 
   return (
     <div className="wizard">
-      <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={doneCount} aria-label="Creation progress">
-        <div style={{ width: `${(doneCount / steps.length) * 100}%` }} />
-      </div>
       <div className="layout">
-        <nav aria-label="Steps">
-          <ol>
-            {all.map((s, i) => (
-              <li key={s.id}>
-                <button type="button" className={`step ${state(i)}`} title={s.title} aria-label={`${i + 1}. ${s.title}`} disabled={i > furthest} aria-current={i === at ? 'step' : undefined} onClick={() => go(i)}>
-                  <span className="dot" aria-hidden>{state(i) === 'done' ? '✓' : state(i) === 'issue' ? '!' : i + 1}</span><span className="label">{s.title}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
+        <StepPanel label="Creation steps" at={at} onGo={go} done={{ count: doneCount, of: steps.length }} line={[picks.class, picks.ancestry].filter(Boolean).join(' · ')}
+          steps={all.map((s, i) => ({ id: s.id, title: s.title, state: state(i), disabled: i > furthest, pick: picks[s.id] }))}>
+          <StepSummary traits={numbers.traits} stats={numbers.stats} />
+        </StepPanel>
         <main>
           <h2>{cur.title}</h2>
           {at === 0 && withQuestions.map((f) => (

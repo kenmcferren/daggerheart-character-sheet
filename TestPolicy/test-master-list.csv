@@ -56,6 +56,9 @@ creation.[s3] creation engine.rejects unknown ids, frame slot, duplicates,1
 creation.[s3] creation engine.replace and add pool ops resolve to pool entries,0
 creation.[s3] creation engine.replace beats add: adds to a replaced pool are dropped,1
 creation.[s3] creation engine.supplement collects annotations by target,1
+creator-frame.[s23] Creator step panel: picks and running numbers.an empty character shows no picks and dashes for traits, with no numbers before a class,1
+creator-frame.[s23] Creator step panel: picks and running numbers.each step shows its pick; traits show the highest once all six are set, else how many,1
+creator-frame.[s23] Creator step panel: picks and running numbers.numbers follow the class; thresholds wait for armor,1
 experience-grants.[s17] Experience grants.a grant is added once, even if the subclass is upgraded again,1
 experience-grants.[s17] Experience grants.a level 8 Infiltrator prints seven Experiences, Desperation with its note after the name, granted ones last, inside the margins,1
 experience-grants.[s17] Experience grants.an Experience advancement can raise Buried Protocols, and stops at +7,1

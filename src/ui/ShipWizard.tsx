@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { StepPanel, StepSummary } from './StepPanel'
 import { TRAITS, type Character, type Trait } from '../engine/character'
 import {
   SYSTEMS, archetypeOf, cardsPerSystem, exportShip, hullBeforeFree, hullPoints, primarySystems, shipConfiguration, shipFrame, shipProblems, shipStats,
@@ -25,6 +26,20 @@ const STEPS: { id: ShipStep | 'review'; title: string }[] = [
 const sysName = (y: System) => R.systems.find((s) => s.id === y)?.name ?? titleCase(y)
 const roleName = (s: Ship) => (s.role === 'hub' ? 'Hub Ship' : 'Solo Flier')
 const sign = (n: number) => `${n >= 0 ? '+' : ''}${n}`
+/** Each ship step's pick for the step panel (Series 23, layout C); empty steps show nothing. */
+function shipPicks(ship: Ship): Record<string, string> {
+  const c = ship.choices
+  const out: Record<string, string> = {}
+  const put = (id: string, v: string | undefined) => { if (v) out[id] = v }
+  put('configuration', shipConfiguration(R, ship)?.name)
+  put('traits', [c.primaryTrait, c.secondaryTrait].filter(Boolean).map((t) => titleCase(t!)).join(' / '))
+  put('frame', shipFrame(R, ship)?.name)
+  put('domains', archetypeOf(R, ship)?.name ?? c.domainIds.map((d) => R.domains.find((x) => x.id === d)?.name ?? d).join(' and '))
+  put('cards', c.cardIds.length ? `${c.cardIds.length} card${c.cardIds.length === 1 ? '' : 's'}` : '')
+  put('hull', c.configurationId ? `${shipStats(R, ship).totalHp} total` : '')
+  put('name', ship.name)
+  return out
+}
 
 export type ShipUpdate = (fn: (s: Ship) => void) => void
 
@@ -45,24 +60,16 @@ export function ShipWizard({ ship, update, onHome, opened }: { ship: Ship; updat
   const state = (i: number) => (i === at ? 'current' : i > furthest ? 'todo' : by(STEPS[i].id).length ? 'issue' : 'done')
   const doneCount = STEPS.slice(0, last).filter((s, i) => i <= furthest && !by(s.id).length).length
   const ctx: StepCtx = { ship, update, pilot, pilots }
+  const picks = useMemo(() => shipPicks(ship), [ship])
+  const st = useMemo(() => shipStats(R, ship), [ship])
 
   return (
     <div className="wizard">
-      <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={last} aria-valuenow={doneCount} aria-label="Ship creation progress">
-        <div style={{ width: `${(doneCount / last) * 100}%` }} />
-      </div>
       <div className="layout">
-        <nav aria-label="Steps">
-          <ol>
-            {STEPS.map((s, i) => (
-              <li key={s.id}>
-                <button type="button" className={`step ${state(i)}`} title={s.title} aria-label={`${i + 1}. ${s.title}`} disabled={i > furthest} aria-current={i === at ? 'step' : undefined} onClick={() => go(i)}>
-                  <span className="dot" aria-hidden>{state(i) === 'done' ? '✓' : state(i) === 'issue' ? '!' : i + 1}</span><span className="label">{s.title}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
+        <StepPanel label="Ship steps" at={at} onGo={go} done={{ count: doneCount, of: last }} line={[picks.configuration, picks.domains].filter(Boolean).join(' · ')}
+          steps={STEPS.map((s, i) => ({ id: s.id, title: s.title, state: state(i), disabled: i > furthest, pick: picks[s.id] }))}>
+          {ship.choices.configurationId && <StepSummary stats={[['Evasion', `${st.evasion ?? '—'}`], ['Stress', `${st.stress}`], ['Hull Points', `${st.totalHp}`], ['Thresholds', st.thresholds?.join(' / ') ?? '—']]} />}
+        </StepPanel>
         {refit ? (
           <main>
             <h2>Refit and advancement</h2>

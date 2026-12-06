@@ -23,7 +23,7 @@ function GroupBox({ name, members, supps, onChange }: { name: string; members: s
   )
 }
 
-/** The Characters tab (saved characters and ships, import) or the Create tab (new character, new ship). */
+/** The Characters tab (saved characters and ships, import) or the Create tab (Series 23 D3 A: New character and New ship tiles, campaign options folded). */
 export function Start({ section, onStart, onOpen, onLevelUp, onOpenShip, onNewShip, onCreate }: {
   section: 'characters' | 'create'; onCreate: () => void
   onStart: (supplements: string[]) => void; onOpen: (c: Character) => void; onLevelUp: (c: Character) => void
@@ -81,6 +81,17 @@ export function Start({ section, onStart, onOpen, onLevelUp, onOpenShip, onNewSh
   /** Check or uncheck every member of a group at once. */
   const setGroup = (members: string[], on: boolean) => setSupps((s) => (on ? [...s, ...members.filter((id) => !s.includes(id))] : s.filter((x) => !members.includes(x))))
   const blocked = setup.conflicts.length > 0
+  const [shipOpen, setShipOpen] = useState(false)
+  /** What the folded campaign options line says: single options, then whole groups by their name and part of a group as "name (n of m)" (checklist order). */
+  const optionsLine = useMemo(() => {
+    const parts: string[] = []
+    for (const x of supplements) if (!x.group && supps.includes(x.id)) parts.push(x.name)
+    for (const [name, members] of groups) {
+      const on = members.filter((m) => supps.includes(m.id)).length
+      if (on) parts.push(on === members.length ? name : `${name} (${on} of ${members.length})`)
+    }
+    return parts.length ? parts.join(', ') : 'None'
+  }, [groups, supplements, supps])
   const namesOf = (c: Character) => [c.sources.campaignFrameId, ...(c.sources.supplementIds ?? [])].map((id) => supplements.find((f) => f.id === id)?.name).filter(Boolean).join(', ')
 
   async function importFile(input: HTMLInputElement) {
@@ -121,45 +132,55 @@ export function Start({ section, onStart, onOpen, onLevelUp, onOpenShip, onNewSh
 
   return (
     <div className="start">
-      {section === 'create' && <>
-      <section className="panel">
-        <h2>New character</h2>
-        <p className="hint">Guided character creation from the SRD. Your characters are saved on this device.</p>
-        <fieldset>
-          <legend>Campaign options (optional)</legend>
-          {supplements.filter((s) => !s.group).map((s) => (
-            <label key={s.id} className="inline"><input type="checkbox" checked={supps.includes(s.id)} onChange={() => toggle(s.id)} />{s.name}</label>
-          ))}
-          {groups.map(([name, members]) => (
-            <div key={name}>
-              <GroupBox name={name} members={members.map((m) => m.id)} supps={supps} onChange={setGroup} />
-              <div className="group-members">
-                {members.map((s) => (
-                  <label key={s.id} className="inline"><input type="checkbox" checked={supps.includes(s.id)} onChange={() => toggle(s.id)} />{s.name}</label>
-                ))}
+      {section === 'create' && <section className="panel create">
+        <h2>Create</h2>
+        <div className="create-big">
+          <button type="button" className="create-tile primary" disabled={blocked} onClick={() => onStart(supps)}>
+            <strong>New character</strong><small>Guided creation from the SRD, step by step, then a printable sheet. Saved on this device.</small>
+          </button>
+          {shipOpen ? (
+            <div className="create-tile create-ship">
+              <strong>New ship</strong>
+              <small>Starheart ships. A Solo Flier can also be made from a saved character's Ships section, to link its pilot.</small>
+              <div className="ship-actions">
+                <button type="button" className="primary" onClick={() => onNewShip('flier')}>Solo Flier</button>
+                <button type="button" className="primary" onClick={() => onNewShip('hub')}>Hub Ship</button>
+                <button type="button" onClick={() => setShipOpen(false)}>Cancel</button>
               </div>
             </div>
-          ))}
-        </fieldset>
+          ) : (
+            <button type="button" className="create-tile" aria-expanded={false} onClick={() => setShipOpen(true)}>
+              <strong>New ship</strong><small>A Starheart Solo Flier for one pilot, or the party's shared Hub Ship.</small>
+            </button>
+          )}
+        </div>
         {blocked && (
           <div className="panel warn" role="alert">
             <h3>Conflicts</h3>
             <ul>{setup.conflicts.map((c, i) => <li key={i}>{c.message}</li>)}</ul>
+            <p>{CHECK_BLOCKED}</p>
           </div>
         )}
-        <button type="button" className="primary" disabled={blocked} onClick={() => onStart(supps)}>Start creating</button>
-        {blocked && <p className="hint">{CHECK_BLOCKED}</p>}
-      </section>
-
-      <section className="panel">
-        <h2>New ship</h2>
-        <p className="hint">Starheart ships. Build a pilot's Solo Flier on its own, or open any saved character (new or old) and use its Ships section to make one for them. Or build the party's shared Hub Ship.</p>
-        <div className="ship-actions">
-          <button type="button" className="primary" onClick={() => onNewShip('flier')}>New Solo Flier</button>
-          <button type="button" className="primary" onClick={() => onNewShip('hub')}>New Hub Ship</button>
-        </div>
-      </section>
-      </>}
+        <details className="create-options" open={blocked || undefined}>
+          <summary><strong>Campaign options</strong><span>{optionsLine}</span></summary>
+          <div className="create-checks">
+            {supplements.filter((s) => !s.group).map((s) => (
+              <label key={s.id} className="inline"><input type="checkbox" checked={supps.includes(s.id)} onChange={() => toggle(s.id)} />{s.name}</label>
+            ))}
+            {groups.map(([name, members]) => (
+              <div key={name}>
+                <GroupBox name={name} members={members.map((m) => m.id)} supps={supps} onChange={setGroup} />
+                <div className="group-members">
+                  {members.map((s) => (
+                    <label key={s.id} className="inline"><input type="checkbox" checked={supps.includes(s.id)} onChange={() => toggle(s.id)} />{s.name}</label>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </details>
+        <p className="hint">Campaign options add ancestries, classes, gear and rules from the campaign frames and supplements. They apply to the next character you start.</p>
+      </section>}
 
       {section === 'characters' && <section className="panel">
         <div className="panel-head"><h2>Saved characters</h2><button type="button" className="primary" onClick={onCreate}>+ New</button></div>
