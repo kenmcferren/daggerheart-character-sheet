@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { StepPanel, StepSummary } from './StepPanel'
+import { shipPicks } from './stepPicks'
 import { TRAITS, type Character, type Trait } from '../engine/character'
 import {
   SYSTEMS, archetypeOf, cardsPerSystem, exportShip, hullBeforeFree, hullPoints, primarySystems, shipConfiguration, shipFrame, shipProblems, shipStats,
@@ -26,20 +27,6 @@ const STEPS: { id: ShipStep | 'review'; title: string }[] = [
 const sysName = (y: System) => R.systems.find((s) => s.id === y)?.name ?? titleCase(y)
 const roleName = (s: Ship) => (s.role === 'hub' ? 'Hub Ship' : 'Solo Flier')
 const sign = (n: number) => `${n >= 0 ? '+' : ''}${n}`
-/** Each ship step's pick for the step panel (Series 23, layout C); empty steps show nothing. */
-function shipPicks(ship: Ship): Record<string, string> {
-  const c = ship.choices
-  const out: Record<string, string> = {}
-  const put = (id: string, v: string | undefined) => { if (v) out[id] = v }
-  put('configuration', shipConfiguration(R, ship)?.name)
-  put('traits', [c.primaryTrait, c.secondaryTrait].filter(Boolean).map((t) => titleCase(t!)).join(' / '))
-  put('frame', shipFrame(R, ship)?.name)
-  put('domains', archetypeOf(R, ship)?.name ?? c.domainIds.map((d) => R.domains.find((x) => x.id === d)?.name ?? d).join(' and '))
-  put('cards', c.cardIds.length ? `${c.cardIds.length} card${c.cardIds.length === 1 ? '' : 's'}` : '')
-  put('hull', c.configurationId ? `${shipStats(R, ship).totalHp} total` : '')
-  put('name', ship.name)
-  return out
-}
 
 export type ShipUpdate = (fn: (s: Ship) => void) => void
 
@@ -60,7 +47,7 @@ export function ShipWizard({ ship, update, onHome, opened }: { ship: Ship; updat
   const state = (i: number) => (i === at ? 'current' : i > furthest ? 'todo' : by(STEPS[i].id).length ? 'issue' : 'done')
   const doneCount = STEPS.slice(0, last).filter((s, i) => i <= furthest && !by(s.id).length).length
   const ctx: StepCtx = { ship, update, pilot, pilots }
-  const picks = useMemo(() => shipPicks(ship), [ship])
+  const picks = useMemo(() => shipPicks(R, ship), [ship])
   const st = useMemo(() => shipStats(R, ship), [ship])
 
   return (

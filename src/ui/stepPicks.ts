@@ -2,6 +2,7 @@ import { TRAITS, type Character } from '../engine/character'
 import type { CreationSetup } from '../engine/creation'
 import { ancestryFeatures, armorPool, deriveStats, weaponPool } from '../engine/rules'
 import { classCard } from '../engine/classCards'
+import { archetypeOf, shipConfiguration, shipFrame, shipStats, type Ship, type ShipRules } from '../engine/ship'
 import { titleCase } from './util'
 
 type A = any
@@ -44,4 +45,34 @@ export function creationNumbers(ch: Character, setup: CreationSetup) {
   const stats: [string, string][] = [['Evasion', `${s.evasion}`], ['Hit Points', `${s.hitPoints}`], ['Stress', `${s.stress}`], ['Hope', `${s.hope}`]]
   stats.push(['Thresholds', armored ? `${s.majorThreshold} / ${s.severeThreshold}` : '—'])
   return { traits, stats }
+}
+
+/** Each ship step's pick for the step panel; empty steps show nothing. */
+export function shipPicks(R: ShipRules, ship: Ship): Record<string, string> {
+  const c = ship.choices
+  const out: Record<string, string> = {}
+  const put = (id: string, v: string | undefined) => { if (v) out[id] = v }
+  put('configuration', shipConfiguration(R, ship)?.name)
+  put('traits', [c.primaryTrait, c.secondaryTrait].filter(Boolean).map((t) => titleCase(t!)).join(' / '))
+  put('frame', shipFrame(R, ship)?.name)
+  put('domains', archetypeOf(R, ship)?.name ?? c.domainIds.map((d) => R.domains.find((x) => x.id === d)?.name ?? d).join(' and '))
+  put('cards', c.cardIds.length ? `${c.cardIds.length} card${c.cardIds.length === 1 ? '' : 's'}` : '')
+  put('hull', c.configurationId ? `${shipStats(R, ship).totalHp} total` : '')
+  put('name', ship.name)
+  return out
+}
+
+/**
+ * The Create tab's folded campaign options line: single options, then whole groups by name and part of a group as
+ * "name (n of m)", in checklist order; "None" when nothing is on.
+ */
+export function campaignLine(supplements: { id: string; name: string; group?: string }[], on: string[]): string {
+  const parts = supplements.filter((x) => !x.group && on.includes(x.id)).map((x) => x.name)
+  const groups = new Map<string, string[]>()
+  for (const x of supplements) if (x.group) groups.set(x.group, [...(groups.get(x.group) ?? []), x.id])
+  for (const [name, ids] of groups) {
+    const n = ids.filter((id) => on.includes(id)).length
+    if (n) parts.push(n === ids.length ? name : `${name} (${n} of ${ids.length})`)
+  }
+  return parts.length ? parts.join(', ') : 'None'
 }

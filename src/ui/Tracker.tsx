@@ -8,6 +8,7 @@ import {
 } from '../engine/playState'
 import { sheetView } from '../engine/sheetView'
 import { withGear } from '../engine/gear'
+import { equippedWeapons, type WeaponLine } from '../engine/weapons'
 import { SYSTEMS, archetypeOf, compartmentsOf, shipCardsHeld, shipStats, type Ship } from '../engine/ship'
 import { SHIP_RULES as R, latestOf, lineageStore, setupOf, shipLabel, shipStore, store } from './data'
 import { go } from './nav'
@@ -129,6 +130,11 @@ function CharacterTracker({ lineageId }: { lineageId: string }) {
   const tracks = useMemo(() => (got && setup ? characterTracks(got.ch, setup, got.gear) : []), [got, setup])
   const view = useMemo(() => (got && setup ? sheetView(withGear(got.ch, got.gear), setup) : null), [got, setup])
   const stats = view?.stats ?? null
+  const weapons = useMemo(() => {
+    if (!got || !setup || !view) return []
+    const w = equippedWeapons(withGear(got.ch, got.gear), setup, view)
+    return [...(w.primary ? [w.primary] : []), ...w.secondaries, ...w.natural]
+  }, [got, setup, view])
   const held = useMemo(() => (got && setup ? heldCards(got.ch, setup).map((c) => c.id) : []), [got, setup])
   if (loaded === 'missing') return <Missing what="character" />
   if (!got || !setup || !view || !stats) return <Opening />
@@ -142,6 +148,7 @@ function CharacterTracker({ lineageId }: { lineageId: string }) {
     <Board play={play} change={change}
       who={{ who: { kind: 'character', id: lineageId }, name: got.ch.name || 'Unnamed character', sub: `Level ${got.ch.level} ${className(got.ch)}` }}
       statsLine={`Evasion ${stats.evasion} · Armor ${stats.armorScore} · Thresholds ${stats.majorThreshold} / ${stats.severeThreshold}`}
+      info={<Weapons list={weapons} />}
       actions={<Rests kinds={[['short', 'Short rest'], ['long', 'Long rest']]} tracks={tracks} play={play} change={change} />}
       sections={[
         ['marks', 'Marks', <>
@@ -228,8 +235,8 @@ function ShipTracker({ id }: { id: string }) {
 }
 
 /** The shared layout: picker and stats, the section switch (phone), sections, References, saved states and the save bar. */
-function Board({ who, statsLine, actions, sections, refs, play, change }: {
-  who: { who: Who; name: string; sub: string }; statsLine: string; actions?: ReactNode; sections: [string, string, ReactNode][]; refs: ReactNode; play: PlayState; change: Change
+function Board({ who, statsLine, info, actions, sections, refs, play, change }: {
+  who: { who: Who; name: string; sub: string }; statsLine: string; info?: ReactNode; actions?: ReactNode; sections: [string, string, ReactNode][]; refs: ReactNode; play: PlayState; change: Change
 }) {
   const all: [string, string, ReactNode][] = [...sections, ['refs', 'References', refs]]
   const [section, setSection] = useState(all[0][0])
@@ -241,7 +248,7 @@ function Board({ who, statsLine, actions, sections, refs, play, change }: {
     <div className={`trk trk-cols-${sections.length}${refsOn ? ' trk-refs-on' : ''}`}>
       <div className="trk-top">
         <Picker current={who} />
-        <p className="hint trk-stats">{statsLine}</p>
+        <div className="trk-info"><p className="hint trk-stats">{statsLine}</p>{info}</div>
         {actions}
         <button type="button" className="trk-refs-toggle" aria-pressed={refsOn} onClick={toggleRefs}>{refsOn ? 'Hide references' : 'Show references'}</button>
       </div>
@@ -362,5 +369,20 @@ function LoadoutCards({ g, held, play, change }: { g: RuleGroup; held: string[];
         })}
       </Section>
     </>
+  )
+}
+
+/** The equipped weapons under the stats line (owner 2026-12-06), with the attack modifier and damage dice the sheet prints. */
+function Weapons({ list }: { list: WeaponLine[] }) {
+  if (!list.length) return <p className="hint trk-stats">No weapon equipped</p>
+  return (
+    <ul className="trk-weapons" aria-label="Equipped weapons">
+      {list.map((w, i) => (
+        <li key={i}>
+          <strong><WikiName kind="item" name={w.name} /></strong> {[[w.trait, w.attack].filter(Boolean).join(' '), w.range, [w.damage, w.damageType].filter(Boolean).join(' '), w.burden].filter(Boolean).join(' · ')}
+          {w.feature && <small>{terms(w.feature)}</small>}
+        </li>
+      ))}
+    </ul>
   )
 }

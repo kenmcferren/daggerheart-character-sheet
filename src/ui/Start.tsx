@@ -9,6 +9,7 @@ import { MAX_LEVEL } from '../engine/levelup'
 import { duplicateCharacter, duplicateShip } from '../engine/duplicate'
 import { allSupplements, libraryStores, lineageStore, setupFor, setupOf, shipLabel, shipStore, store } from './data'
 import { Versions } from './Versions'
+import { campaignLine } from './stepPicks'
 
 const CHECK_BLOCKED = 'Fix the conflicts above (deselect one of the sources) to start.'
 
@@ -82,16 +83,7 @@ export function Start({ section, onStart, onOpen, onLevelUp, onOpenShip, onNewSh
   const setGroup = (members: string[], on: boolean) => setSupps((s) => (on ? [...s, ...members.filter((id) => !s.includes(id))] : s.filter((x) => !members.includes(x))))
   const blocked = setup.conflicts.length > 0
   const [shipOpen, setShipOpen] = useState(false)
-  /** What the folded campaign options line says: single options, then whole groups by their name and part of a group as "name (n of m)" (checklist order). */
-  const optionsLine = useMemo(() => {
-    const parts: string[] = []
-    for (const x of supplements) if (!x.group && supps.includes(x.id)) parts.push(x.name)
-    for (const [name, members] of groups) {
-      const on = members.filter((m) => supps.includes(m.id)).length
-      if (on) parts.push(on === members.length ? name : `${name} (${on} of ${members.length})`)
-    }
-    return parts.length ? parts.join(', ') : 'None'
-  }, [groups, supplements, supps])
+  const optionsLine = useMemo(() => campaignLine(supplements, supps), [supplements, supps])
   const namesOf = (c: Character) => [c.sources.campaignFrameId, ...(c.sources.supplementIds ?? [])].map((id) => supplements.find((f) => f.id === id)?.name).filter(Boolean).join(', ')
 
   async function importFile(input: HTMLInputElement) {
