@@ -3,7 +3,7 @@ import { TRAITS, type Character } from '../engine/character'
 import type { Gear } from '../engine/library'
 import { characterTracks, heldCards, shipTracks } from '../engine/play'
 import {
-  CONDITIONS, LOADOUT_MAX, deleteSnapshot, emptyPlay, loadoutOf, moveCard, rest, restoreSnapshot, saveSnapshot, setValue, tapBox, toggleCondition, valueOf,
+  CONDITIONS, deleteSnapshot, emptyPlay, loadoutOf, moveCard, namesOf, pickOne, rest, restoreSnapshot, saveSnapshot, setName, setValue, tapBox, toggleCondition, valueOf,
   type PlayState, type Track,
 } from '../engine/playState'
 import { sheetView } from '../engine/sheetView'
@@ -139,9 +139,15 @@ function CharacterTracker({ lineageId }: { lineageId: string }) {
   if (loaded === 'missing') return <Missing what="character" />
   if (!got || !setup || !view || !stats) return <Opening />
 
-  const vault = new Set(loadoutOf(play, held).vault)
+  const vault = new Set(loadoutOf(play, held, view.loadoutMax).vault)
   const away = (t: Track) => t.key.startsWith('card:') && vault.has(t.key.split(':')[1])
-  const of = (s: Track['section']) => tracks.filter((t) => t.section === s).map((t) => <TrackRow key={t.key} t={t} value={valueOf(play, t)} change={change} away={away(t)} />)
+  const of = (s: Track['section']) => tracks.filter((t) => t.section === s).map((t) => <TrackRow key={t.key} t={t} value={valueOf(play, t)} names={t.kind === 'names' ? namesOf(play, t) : undefined} change={change} away={away(t)} />)
+  // The current name on a list fills its Experience's blank (Cataloger: "Form of _______" reads "Form of Goblin").
+  const expText = (text: string) => {
+    const t = tracks.find((x) => x.kind === 'names' && x.fills === text)
+    const name = t && namesOf(play, t)[valueOf(play, t) - 1]?.trim()
+    return name ? text.replace(/_+/, () => name) : text
+  }
   const custom = play.conditions.filter((c) => !(CONDITIONS as readonly string[]).includes(c))
   const features = of('features')
   return (
@@ -174,14 +180,15 @@ function CharacterTracker({ lineageId }: { lineageId: string }) {
         ['features', 'Features', <>
           <h3><a className="wiki-link" href="#/wiki/srd-experiences">Experiences</a></h3>
           {view.experiences.length ? view.experiences.map((e, i) => (
-            <div key={i} className="trk-row trk-exp"><span className="trk-label">{e.text}{e.note && <small>{e.note}</small>}</span><strong>{signed(e.bonus)}</strong></div>
+            <div key={i} className="trk-row trk-exp"><span className="trk-label">{expText(e.text)}{e.note && <small>{e.note}</small>}</span><strong>{signed(e.bonus)}</strong></div>
           )) : <p className="hint">No experiences yet.</p>}
+          {of('experiences')}
           <h3>Feature trackers</h3>{features.length ? features : <p className="hint">Nothing on this character's features or cards needs counting.</p>}
         </>],
         ['items', 'Items', <><h3>Gold and items</h3>{of('items')}<p className="hint">Counts start from your gear. Changing them here leaves the gear and the printed sheet as they are.</p></>],
       ]}
       refs={<CharacterRules ch={withGear(got.ch, got.gear)} setup={setup} title="References" hint={false}
-        domainCards={(g) => <LoadoutCards g={g} held={held} play={play} change={change} />} />}
+        domainCards={(g) => <LoadoutCards g={g} held={held} max={view.loadoutMax} play={play} change={change} />} />}
     />
   )
 }
@@ -281,11 +288,22 @@ function Board({ who, statsLine, info, actions, sections, refs, play, change }: 
   )
 }
 
-function TrackRow({ t, value, change, away }: { t: Track; value: number; change: Change; away?: boolean }) {
+function TrackRow({ t, value, names, change, away }: { t: Track; value: number; names?: string[]; change: Change; away?: boolean }) {
   // Pack names (cards, items) look themselves up; core marks carry their rules page; anything else links its game terms.
   const label = t.wiki ? <WikiName kind={t.wiki.kind} name={t.wiki.name} owner={t.wiki.owner}>{t.label}</WikiName>
     : t.rule ? <a className="wiki-link" href={`#/wiki/${t.rule}`}>{t.label}</a> : terms(t.label)
-  const count = t.kind === 'boxes' ? `${value} of ${t.max}` : ''
+  const count = t.kind === 'boxes' ? `${value} of ${t.max}` : t.resets === 'long-rest' ? 'Refills on a long rest' : ''
+  if (names) return (
+    <div className="trk-row trk-names">
+      <span className="trk-label">{label}<small>{t.note && terms(t.note)}</small></span>
+      {names.map((n, i) => (
+        <span key={i} className="trk-name">
+          <input value={n} maxLength={60} placeholder={`Creature ${i + 1}`} aria-label={`${t.label} ${i + 1}`} onChange={(e) => change((p) => setName(p, t, i, e.target.value))} />
+          <button type="button" className={`trk-chip${value === i + 1 ? ' on' : ''}`} aria-pressed={value === i + 1} aria-label={`Current form: ${n || `creature ${i + 1}`}`} disabled={!n.trim()} onClick={() => change((p) => pickOne(p, t, i + 1))}>{value === i + 1 ? 'Current' : 'Use'}</button>
+        </span>
+      ))}
+    </div>
+  )
   return (
     <div className={`trk-row trk-row-${t.kind}${away ? ' trk-away' : ''}`}>
       <span className="trk-label">{label}<small>{away && 'In the vault · '}{t.note && terms(t.note)}{t.note && count && ' · '}{count}</small></span>
@@ -295,11 +313,15 @@ function TrackRow({ t, value, change, away }: { t: Track; value: number; change:
             <button key={i} type="button" className={`trk-box${i < value ? ' on' : ''}`} aria-label={`${t.label} ${i + 1}`} aria-pressed={i < value} onClick={() => change((p) => tapBox(p, t, i))} />
           ))}
         </span>
+      ) : t.kind === 'choice' ? (
+        <span className="trk-chips" role="group" aria-label={t.label}>
+          {t.options?.map((o, i) => <button key={o} type="button" className={`trk-chip${value === i + 1 ? ' on' : ''}`} aria-pressed={value === i + 1} onClick={() => change((p) => pickOne(p, t, i + 1))}>{o}</button>)}
+        </span>
       ) : (
         <span className="trk-step">
           <button type="button" aria-label={`One less ${t.label}`} disabled={value <= 0} onClick={() => change((p) => setValue(p, t, value - 1))}>−</button>
           <output aria-label={t.label}>{value}</output>
-          <button type="button" aria-label={`One more ${t.label}`} onClick={() => change((p) => setValue(p, t, value + 1))}>+</button>
+          <button type="button" aria-label={`One more ${t.label}`} disabled={t.max !== null && value >= t.max} onClick={() => change((p) => setValue(p, t, value + 1))}>+</button>
         </span>
       )}
     </div>
@@ -318,12 +340,14 @@ function Rests({ kinds, tracks, play, change }: { kinds: [keyof typeof RESET_TEX
   useEffect(() => { if (!said) return; const t = setTimeout(() => setSaid(''), 6000); return () => clearTimeout(t) }, [said])
   const take = (kind: keyof typeof RESET_TEXT, name: string) => {
     const after = rest(play, tracks, kind)
-    const n = tracks.filter((t) => valueOf(after, t) !== valueOf(play, t)).length
-    const uses = `${n} use${n === 1 ? '' : 's'} marked ${RESET_TEXT[kind]}`
-    if (n === 0) { setSaid(`${name}: no uses marked ${RESET_TEXT[kind]}.`); return }
-    if (!confirm(`${name}: clear ${uses}?\n\nEverything else stays as marked: ${BY_HAND[kind]}.`)) return
+    const changed = tracks.filter((t) => valueOf(after, t) !== valueOf(play, t))
+    const n = changed.filter((t) => t.kind === 'boxes').length
+    const refills = changed.filter((t) => t.kind === 'count').map((t) => t.label).join(', ')
+    const uses = (clear: string, refill: string) => [n ? `${clear} ${n} use${n === 1 ? '' : 's'} marked ${RESET_TEXT[kind]}` : '', refills ? `${refill} ${refills}` : ''].filter(Boolean).join(' and ')
+    if (!changed.length) { setSaid(`${name}: no uses marked ${RESET_TEXT[kind]}.`); return }
+    if (!confirm(`${name}: ${uses('clear', 'refill')}?\n\nEverything else stays as marked: ${BY_HAND[kind]}.`)) return
     change((p) => rest(p, tracks, kind))
-    setSaid(`${name}: cleared ${uses}.`)
+    setSaid(`${name}: ${uses('cleared', 'refilled')}.`)
   }
   return (
     <span className="trk-rests">
@@ -334,19 +358,19 @@ function Rests({ kinds, tracks, play, change }: { kinds: [keyof typeof RESET_TEX
 }
 
 /** References' domain cards as Loadout and Vault (owner D3). A full loadout sends a card back to make room. */
-function LoadoutCards({ g, held, play, change }: { g: RuleGroup; held: string[]; play: PlayState; change: Change }) {
+function LoadoutCards({ g, held, max, play, change }: { g: RuleGroup; held: string[]; max: number; play: PlayState; change: Change }) {
   const [pick, setPick] = useState<string | null>(null)
-  const { loadout, vault } = loadoutOf(play, held)
+  const { loadout, vault } = loadoutOf(play, held, max)
   const of = (ids: string[]) => g.items.filter((f) => f.card && ids.includes(f.card.id))
   const name = (id: string) => g.items.find((f) => f.card?.id === id)?.name ?? id
-  const full = loadout.length >= LOADOUT_MAX
+  const full = loadout.length >= max
   return (
     <>
-      <Section title={`Loadout (${loadout.length} of ${LOADOUT_MAX})`}>
+      <Section title={`Loadout (${loadout.length} of ${max})`}>
         {loadout.length === 0 && <p className="hint">No cards in the loadout.</p>}
         {of(loadout).map((f) => (
           <DomainCard key={f.card!.id} f={f}>
-            <div className="trk-move"><button type="button" onClick={() => change((p) => moveCard(p, held, f.card!.id, 'vault'))}>Move to vault</button></div>
+            <div className="trk-move"><button type="button" onClick={() => change((p) => moveCard(p, held, f.card!.id, 'vault', undefined, max))}>Move to vault</button></div>
           </DomainCard>
         ))}
       </Section>
@@ -360,9 +384,9 @@ function LoadoutCards({ g, held, play, change }: { g: RuleGroup; held: string[];
               <div className="trk-move">
                 {pick === id ? <>
                   <span>Loadout is full. Send back:</span>
-                  {loadout.map((l) => <button key={l} type="button" onClick={() => { change((p) => moveCard(p, held, id, 'loadout', l)); setPick(null) }}>{name(l)}</button>)}
+                  {loadout.map((l) => <button key={l} type="button" onClick={() => { change((p) => moveCard(p, held, id, 'loadout', l, max)); setPick(null) }}>{name(l)}</button>)}
                   <button type="button" onClick={() => setPick(null)}>Cancel</button>
-                </> : <button type="button" onClick={() => (full ? setPick(id) : change((p) => moveCard(p, held, id, 'loadout')))}>Move to loadout · Recall {f.card!.recallCost ?? '—'}</button>}
+                </> : <button type="button" onClick={() => (full ? setPick(id) : change((p) => moveCard(p, held, id, 'loadout', undefined, max)))}>Move to loadout · Recall {f.card!.recallCost ?? '—'}</button>}
               </div>
             </DomainCard>
           )

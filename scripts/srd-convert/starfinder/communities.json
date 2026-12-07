@@ -1,5 +1,5 @@
 {
-  "_note": "Source: Docs/starfinder-communities-draft.md (owner text; grammar fixed by Claude 2026-10-18). `rules` = owner wording with grammar fixes; `short` = condensed sheet wording drafted by Claude, PENDING OWNER APPROVAL. Owner rulings 2026-10-18: refuel/refit stay (optional starship rules); Upcycling is generic junk, not Tech scrap (Junk Count write-in box, no cap); Asanan Learner = non-violent action roll; Weather Vein mental conditions are GM-supplied custom entities; Domeborn tech weapons will be a list the owner supplies later; Wary unchanged.",
+  "_note": "Source: Docs/starfinder-communities-draft.md (owner text; grammar fixed by Claude 2026-10-18). `rules` = owner wording with grammar fixes; `short` = condensed sheet wording drafted by Claude, PENDING OWNER APPROVAL. Owner rulings 2026-10-18: refuel/refit stay (optional starship rules); Upcycling is generic junk, not Tech scrap (Junk Count write-in box, no cap); Asanan Learner = non-violent action roll; Weather Vein mental conditions are GM-supplied custom entities; Domeborn tech weapons will be a list the owner supplies later; Wary unchanged. Owner rulings 2026-12-07: the junk roll uses d12s on Gadget or Ordnance, chosen before the roll, with at most 10 dice and +10, and Junk caps at 20; Asanan Learner = action rolls that aren't attacks; Weather Vein unchanged; Domeborn = any weapon that normally deals Tech damage; Wary = the first attack by anyone.",
   "communities": [
     {
       "id": "sf-hubborne",
@@ -34,11 +34,9 @@
       "features": [
         {
       "name": "Upcycling",
-      "rules": "In each new scene that contains scraps, garbage, or fallen adversaries, you may add 1 to your Junk Count, which has no upper limit. During a rest, spend Junk on your junk roll: Junk spent as dice adds that many dice to the roll, and Junk spent as a bonus adds that bonus to each die. Roll the junk dice, add the bonus to each, and pick your favorite result from the consumable table.",
-      "short": "In each new scene with scraps, garbage, or fallen adversaries, you may add 1 to your Junk Count (no upper limit). During a rest, spend Junk on your junk roll: each spent as a die adds a die, each spent as a bonus adds +1 to every die. Pick your favorite result from the consumable table.",
-          "countBox": {
-            "label": "Junk Count"
-          }
+      "rules": "In each new scene that contains scraps, garbage, or fallen adversaries, you may add 1 to your Junk Count (maximum 20). During a rest, spend Junk on your junk roll: up to 10 as dice and up to 10 as a bonus. Before you roll, choose Gadget or Ordnance (see Starheart Consumables). Junk spent as dice adds that many d12s to the roll, and Junk spent as a bonus adds that bonus to each die. Roll the junk dice, add the bonus to each, and pick your favorite result from the table you chose.",
+      "short": "In each new scene with scraps, garbage, or fallen adversaries, you may add 1 to your Junk Count (max 20). During a rest, choose Gadget or Ordnance, then spend Junk on your junk roll: each spent as a die adds a d12 (max 10), each spent as a bonus adds +1 to every die (max +10). Pick your favorite result from that consumable table.",
+          "countBox": { "label": "Junk Count", "max": 20 }
         }
       ]
     },
@@ -63,8 +61,9 @@
       "features": [
         {
       "name": "Asanan Learner",
-      "rules": "Gain an Experience, Asanan Learner, whose bonus is set to your highest Experience bonus each long rest. It applies only to non-violent action rolls. Each use reduces its bonus by 1.",
-      "short": "Gain an Experience, Asanan Learner, whose bonus is set to your highest Experience bonus each long rest. It applies only to non-violent action rolls. Each use reduce by 1."
+      "rules": "Gain an Experience, Asanan Learner, whose bonus is set to your highest Experience bonus each long rest. It applies only to action rolls that aren't attacks. Each use reduces its bonus by 1.",
+      "short": "Gain an Experience, Asanan Learner, whose bonus is set to your highest Experience bonus each long rest. It applies only to action rolls that aren't attacks. Each use reduces it by 1.",
+      "playTrackers": [{ "id": "asanan-learner", "kind": "experience", "label": "Asanan Learner", "note": "Not for attacks" }]
         }
       ]
     },
@@ -189,8 +188,8 @@
       "features": [
         {
       "name": "Weapon Specialist",
-      "rules": "You can switch weapons without marking a Stress. When you attack with a tech weapon, you can mark a Stress to reroll all damage dice.",
-      "short": "Switch weapons without marking a Stress. When you attack with a tech weapon, mark a Stress to reroll all damage dice."
+      "rules": "You can switch weapons without marking a Stress. When you attack with a weapon that normally deals Tech damage, you can mark a Stress to reroll all damage dice.",
+      "short": "Switch weapons without marking a Stress. When you attack with a weapon that normally deals Tech damage, mark a Stress to reroll all damage dice."
         }
       ]
     },

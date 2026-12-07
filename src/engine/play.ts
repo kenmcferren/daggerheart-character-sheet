@@ -32,7 +32,15 @@ export function characterTracks(ch: Character, setup: CreationSetup, gear: Gear 
     out.push({ key: `item:${i.entryId ?? i.name}`, label: i.name, section: 'items', kind: 'count', max: null, start: i.qty, wiki: { kind: 'item', name: i.name } })
   }
   for (const t of view.resourceTrackers) out.push({ key: `res:${t.label}`, label: t.label, section: 'features', kind: 'boxes', max: t.count, start: 0, resets: resetOf(t.label) })
-  for (const label of view.countBoxes) out.push({ key: `count:${label}`, label, section: 'features', kind: 'count', max: null, start: 0 })
+  for (const { label, max } of view.countBoxes) out.push({ key: `count:${label}`, label, section: 'features', kind: 'count', max: max ?? null, start: 0, note: max ? `max ${max}` : undefined })
+  const best = Math.max(0, ...view.experiences.map((e) => e.bonus))
+  for (const t of view.playTrackers) {
+    const base = { key: `play:${t.id}`, label: t.label, start: 0, note: t.note }
+    if (t.kind === 'choice') out.push({ ...base, section: 'features', kind: 'choice', options: t.options ?? [], max: t.options?.length ?? 0 })
+    else if (t.kind === 'toggle') out.push({ ...base, section: 'features', kind: 'boxes', max: 1 })
+    else if (t.kind === 'names') out.push({ ...base, section: 'features', kind: 'names', max: t.count ?? 1, fills: t.fills })
+    else out.push({ ...base, section: 'experiences', kind: 'count', max: best, start: best, resets: 'long-rest' })
+  }
   if (view.companion) out.push({ key: 'companion-stress', label: 'Companion Stress', section: 'features', kind: 'boxes', max: view.companion.stress, start: 0, note: view.companion.name || undefined })
   // Frame trackers (add-tracker ops), then the trackers on held domain cards, each under its card.
   const opIds = new Set(setup.ops.filter((o: Any) => o.op === 'add-tracker').map((o: Any) => String(o.id)))

@@ -76,7 +76,7 @@ describe('[s10] Starfinder communities option', () => {
     const tech = buildCreation(PACKS, { supplements: ['starfinder-communities', 'tech'] })
     for (const setup of [sf, tech]) {
       const ch = withCommunity('sf-scrapborn')
-      expect(sheetView(ch, setup).countBoxes).toEqual(['Junk Count'])
+      expect(sheetView(ch, setup).countBoxes).toEqual([{ label: 'Junk Count', max: 20 }])
       const marks = await withRecording(async () => renderSheet(ch, setup, fonts))
       expect(marks.filter(outside)).toHaveLength(0)
       const texts = marks.filter((m) => m.kind === 'text')

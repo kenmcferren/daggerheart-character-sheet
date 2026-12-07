@@ -74,11 +74,12 @@ PlayState = {
   values: { [trackKey]: number },   // whole numbers; a key with no value reads as the track's start
   conditions: string[],             // Hidden, Restrained, Vulnerable, or any free text
   vault?: string[],                 // Series 22: domain card ids the player moved to the vault (characters only)
-  snapshots: { id, name, savedAt, values, conditions, vault? }[]   // newest first
+  names?: { [trackKey]: string[] },  // Series 26: written names by slot (Cataloger); the track's value is the current slot, 0 = none
+  snapshots: { id, name, savedAt, values, conditions, vault?, names? }[]   // newest first
 }
 ```
 - Characters: optional `play` on the lineage record. Ships: optional `play` on the ship record. Missing means nothing marked, so no schema change and no migration; an older app copy ignores the field.
-- Track keys (`src/engine/play.ts`): `hp`, `stress`, `hope`, `armor`, `gold`, `item:<entryId or name>`, `res:<tracker label>`, `count:<label>`, `companion-stress`, `frame:<tracker id>`, `card:<cardId>:<tracker id>`; ships `hp:<system>`, `stress`, `token:analysis|power`, `reload:<cardId>`, `tokens:<cardId>`, `use:<cardId>`. Limits are read from the sheet each time (`sheetView`, `shipStats`), so a level up or refit raises or lowers them; a stored value above a new limit reads as the limit.
+- Track keys (`src/engine/play.ts`): `hp`, `stress`, `hope`, `armor`, `gold`, `item:<entryId or name>`, `res:<tracker label>`, `count:<label>`, `play:<playTracker id>`, `companion-stress`, `frame:<tracker id>`, `card:<cardId>:<tracker id>`; ships `hp:<system>`, `stress`, `token:analysis|power`, `reload:<cardId>`, `tokens:<cardId>`, `use:<cardId>`. Limits are read from the sheet each time (`sheetView`, `shipStats`), so a level up or refit raises or lowers them; a stored value above a new limit reads as the limit.
 - Boxes count marked slots from the left. Counts (gold, items, Junk Count) start at the gear's amount; changing one in the tracker never changes the gear (D3 B).
 - Going back to a snapshot replaces the current values and conditions; the snapshot list stays.
 - Export, import and Duplicate carry `play` with the record (a duplicate character gets a copy of the marks and snapshots). The ship store's `setPlay` reads the stored ship before writing, so an older copy of the ship held by another screen cannot undo other edits.

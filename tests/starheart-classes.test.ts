@@ -11,6 +11,8 @@ import { withRecording, outside } from './lib/record'
 import { equipped } from './lib/levelup-paths'
 import { ARMS } from './lib/packs'
 import { describeRecord } from '../src/ui/describe'
+import { characterTracks, heldCards } from '../src/engine/play'
+import { emptyPlay, loadoutOf, moveCard, namesOf, pickOne, playProblems, rest, restoreSnapshot, saveSnapshot, setName, setValue, valueOf } from '../src/engine/playState'
 
 const pack = (f: string) => JSON.parse(readFileSync(`packs/core/${f}.json`, 'utf8'))
 const PACKS = [pack('srd-core'), pack('srd-frames'), pack('starfinder'), ...ARMS]
@@ -131,5 +133,69 @@ describe('[s13] Starheart classes', () => {
     const ch = hero('technomancer', 'technomancer.tinker')
     const view = sheetView(ch, sh)
     expect(view.resourceTrackers.filter((t) => /Held objects/.test(t.label)).map((t) => t.count)).toEqual([4])
+  })
+})
+
+describe('[s26] Starheart cleanup', () => {
+  it('Electronic Phenomenal Effect (mastery) raises the loadout to 6; before mastery, and for Neutronic, it stays 5', () => {
+    const leveled = (sid: string, level: number) => {
+      const ch = hero('witchwarper', sid)
+      const spells = ([...reg.domainCards.values()] as any[]).filter((d) => d.type === 'spell' && cls('witchwarper').domains.includes(d.domain) && d.level <= 2 && !ch.choices.domainCardIds.includes(d.id))
+      ch.history = Array.from({ length: level - 1 }, (_, i) => {
+        const l = i + 2, tier = l < 5 ? 2 : l < 8 ? 3 : 4
+        return { level: l, advancements: [l === 5 || l === 8 ? { option: 'subclass-upgrade', fromTier: tier, subclassId: sid } : { option: 'hit-point', fromTier: tier }], newCardId: spells[i].id } as any
+      })
+      ch.level = level
+      return ch
+    }
+    const max = (sid: string, level: number) => sheetView(leveled(sid, level), sh).loadoutMax
+    expect([max('witchwarper.electronic', 7), max('witchwarper.electronic', 8), max('witchwarper.neutronic', 8)]).toEqual([5, 6, 5])
+    const held = heldCards(leveled('witchwarper.electronic', 8), sh).map((c) => c.id)
+    expect(held.length).toBeGreaterThan(6)
+    expect(loadoutOf(emptyPlay(), held, 6).loadout).toEqual(held.slice(0, 6))
+    // Marks saved at 5 of 5 (the sixth card in the vault): mastery opens one slot without a swap, and no more than one.
+    const at5 = { ...emptyPlay(), vault: held.slice(5) }
+    const at6 = moveCard(at5, held, held[5], 'loadout', undefined, 6)
+    expect(loadoutOf(at6, held, 6).loadout).toHaveLength(6)
+    expect(moveCard(at6, held, held[6], 'loadout', undefined, 6)).toBe(at6)
+  })
+
+  it('tracker extras: Solarian mode and conjurations, Asanan Learner, Junk capped at 20', () => {
+    const both = buildCreation(PACKS, { supplements: ['starfinder-classes', 'starfinder-communities'] })
+    const ch = hero('solarian')
+    ch.choices.communityId = 'sf-asanan'
+    const tracks = characterTracks(ch, both, null), t = (k: string) => tracks.find((x) => x.key === k)!
+    const mode = t('play:solar-mode')
+    expect(mode.options).toEqual(['Graviton', 'Photon'])
+    expect([valueOf(pickOne(emptyPlay(), mode, 2), mode), valueOf(pickOne(pickOne(emptyPlay(), mode, 2), mode, 1), mode)]).toEqual([2, 1])
+    for (const k of ['mote', 'weapon', 'aura']) expect(t(`play:solar-${k}`)).toMatchObject({ kind: 'boxes', max: 1 })
+
+    const exp = t('play:asanan-learner')
+    expect([exp.section, exp.start]).toEqual(['experiences', 2])
+    const used = setValue(setValue(emptyPlay(), exp, 1), t('play:solar-mote'), 1)
+    expect(valueOf(rest(used, tracks, 'short'), exp)).toBe(1)
+    expect([valueOf(rest(used, tracks, 'long'), exp), valueOf(rest(used, tracks, 'long'), t('play:solar-mote'))]).toEqual([2, 1])
+
+    ch.choices.communityId = 'sf-scrapborn'
+    const junk = characterTracks(ch, both, null).find((x) => x.key === 'count:Junk Count')!
+    expect(valueOf(setValue(emptyPlay(), junk, 25), junk)).toBe(20)
+  })
+
+  it('Cataloger: Tier + Knowledge slots at mastery, one current name, kept by snapshots and checked on import', () => {
+    const ch = hero('biohacker', cls('biohacker').subclasses.find((s: string) => /gene/.test(s)))
+    const cat = () => characterTracks(ch, sh, null).find((x) => x.key === 'play:cataloger')
+    expect(cat()).toBeUndefined()
+    ch.history = [2, 3, 4, 5, 6, 7, 8].map((l) => ({ level: l, advancements: [l === 5 || l === 8 ? { option: 'subclass-upgrade', fromTier: l === 5 ? 3 : 4, subclassId: ch.choices.subclassId } : { option: 'hit-point', fromTier: l < 5 ? 2 : 3 }], newCardId: 'rune-ward' }) as any)
+    ch.level = 8
+    const t = cat()!, view = sheetView(ch, sh)
+    expect(t.max).toBe(4 + (view.traits.knowledge ?? 0))
+    expect(view.experiences.some((e) => e.text === t.fills)).toBe(true)
+    const p = pickOne(setName(setName(emptyPlay(), t, 0, 'Goblin'), t, 1, 'Ooze'), t, 2)
+    expect([namesOf(p, t).slice(0, 3), valueOf(p, t)]).toEqual([['Goblin', 'Ooze', ''], 2])
+    expect(valueOf(setName(p, t, 1, ''), t)).toBe(0)
+    const saved = saveSnapshot(p, '', '2026-12-07T10:00:00Z', 's1')
+    expect(namesOf(restoreSnapshot(setName(saved, t, 0, 'Dragon'), 's1'), t)[0]).toBe('Goblin')
+    expect(playProblems(saved)).toEqual([])
+    expect(playProblems({ ...saved, names: { x: [1] } })).toHaveLength(1)
   })
 })

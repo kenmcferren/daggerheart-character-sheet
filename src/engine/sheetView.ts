@@ -2,6 +2,7 @@ import type { Character, Trait } from './character'
 import type { CreationSetup } from './creation'
 import { COMPANION_SUBCLASS, extrasOf, progressOf, SLOT_CAP, type Progress } from './levelup'
 import { gearEffect } from './gearEffects'
+import { LOADOUT_MAX } from './playState'
 import { ancestryFeatures, armorPool, deriveStats, tierOf, weaponPool, type DerivedStats } from './rules'
 
 type Any = any
@@ -14,6 +15,8 @@ const BARE_BONES_THRESHOLDS: [number, number][] = [[9, 19], [11, 24], [13, 31], 
 export type StatBonus = { evasion?: number; majorThreshold?: number; severeThreshold?: number; armorScore?: number }
 /** A footnote on a stat: 'build' = depends on gear/loadout (knowable from the sheet, not baked into the number); 'situational' = depends on what happens at the table. */
 export type StatNote = { kind: 'build' | 'situational'; stats: string[]; text: string }
+/** Tracker-tab-only counters on a feature (Series 26), never printed; kinds are described in the pack schema. */
+export type PlayTracker = { id: string; kind: 'choice' | 'toggle' | 'experience' | 'names'; label: string; note?: string; options?: string[]; fills?: string; count?: number }
 export type Feature = { name?: string; rules: string; short?: string; sheetCards?: SheetCards; sheetTable?: SheetTable; level?: string; trackers?: { id: string; label: string; count: number | { trait: string } | { level: true } | { tier: true; base?: number; trait?: string } }[]; statBonus?: StatBonus; statNote?: StatNote }
 
 /** Everything the printable sheet shows for a character at its current level: level 1 choices plus the replayed level-up history. */
@@ -40,12 +43,16 @@ export interface SheetView {
   sheetTable: { title: string; rows: string[]; columns: { title: string; cells: string[] }[] } | null
   /** Resource counters from held features (Favor, tokens): a row of boxes each, with an upper limit. */
   resourceTrackers: { label: string; count: number }[]
-  /** Write-in counts with no upper limit (Scrapborn Junk Count), printed on the inventory header row. */
-  countBoxes: string[]
+  /** Write-in counts (Scrapborn Junk Count), printed on the inventory header row; `max` limits the tracker's count. */
+  countBoxes: { label: string; max?: number }[]
+  /** Tracker-only counters from held class, subclass and community features; `count` is worked out for this character. */
+  playTrackers: PlayTracker[]
   /** Ranger companion stat block (Beastbound), derived from the companion options taken; null for other characters. */
   companion: CompanionView | null
   /** Extra Hope slots on the character sheet (Ranger: Light in the Dark). */
   extraHope: number
+  /** Domain cards the loadout holds: 5, or more from a held subclass feature (`loadoutMax`, Electronic Phenomenal Effect). */
+  loadoutMax: number
   /** Brawler Combo Die, e.g. "d6"; null for other classes. */
   comboDie: string | null
   /** Footnotes on Evasion/thresholds/Armor Score/Proficiency from held class/subclass/ancestry features, held domain cards and equipped gear. */
@@ -232,7 +239,12 @@ export function sheetView(ch: Character, setup: CreationSetup): SheetView {
   const mainSub = subclasses.find((s) => !s.multiclass)?.id, multiSub = subclasses.find((s) => s.multiclass)?.id
   // A later feature's tracker with the same id replaces the earlier one (Tinker Storage Improvement raises 4 held objects to 6).
   const resourceTrackers: { label: string; count: number }[] = [], trackerIds: (string | undefined)[] = []
+  const playTrackers: PlayTracker[] = []
   const collect = (features: Feature[], scId: string | undefined) => {
+    for (const t of features.flatMap((f: Any) => (f.playTrackers ?? []) as Any[])) {
+      const c = t.count
+      playTrackers.push({ ...t, count: typeof c === 'object' ? Math.max(1, (c.base ?? 0) + (c.trait ? traits[c.trait as Trait] ?? 0 : 0) + (c.tier ? tierOf(Math.max(1, progress.level)) : 0)) : c })
+    }
     for (const f of features) for (const t of f.trackers ?? []) {
       const put = (count: number) => {
         const at = t.id ? trackerIds.indexOf(t.id) : -1
@@ -272,9 +284,11 @@ export function sheetView(ch: Character, setup: CreationSetup): SheetView {
     sheetCards: subclasses.flatMap((sc) => sc.features.flatMap((f) => (f.sheetCards ? f.sheetCards.items.map((i) => ({ label: f.sheetCards!.label, ...i })) : []))),
     sheetTable,
     resourceTrackers,
-    countBoxes: ((ch.choices.communityId ? reg.communities.get(ch.choices.communityId)?.features : undefined) ?? [] as Feature[]).flatMap((f: Any) => (f.countBox ? [String(f.countBox.label)] : [])),
+    countBoxes: ((ch.choices.communityId ? reg.communities.get(ch.choices.communityId)?.features : undefined) ?? [] as Feature[]).flatMap((f: Any) => (f.countBox ? [f.countBox] : [])),
+    playTrackers,
     companion,
     extraHope: has('light-in-the-dark') ? 1 : 0,
+    loadoutMax: Math.max(LOADOUT_MAX, ...subclasses.flatMap((sc) => sc.features.map((f: Any) => Number(f.loadoutMax ?? 0)))),
     comboDie: hasCombo ? DICE[Math.min(progress.comboDieSteps, DICE.length - 1)] : null,
     statNotes,
     beastforms,

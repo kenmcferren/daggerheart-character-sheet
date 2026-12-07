@@ -421,16 +421,76 @@
             }
           }
         },
+        "loadoutMax": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many domain cards the loadout holds while this subclass feature is held (default 5; Electronic Phenomenal Effect is 6). Read by the tracker."
+        },
         "countBox": {
           "type": "object",
           "required": [
             "label"
           ],
           "additionalProperties": false,
-          "description": "A write-in count box with no upper limit, printed on the inventory header row (Scrapborn Junk Count).",
+          "description": "A write-in count box printed on the inventory header row (Scrapborn Junk Count). `max` limits it in the tracker.",
           "properties": {
             "label": {
               "type": "string"
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "playTrackers": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Shown in the Tracker tab only, never printed. choice = pick one option; toggle = one box; experience = a counter that starts at the highest Experience bonus and refills on a long rest; names = a list of written names (`count` slots), one of them current.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "label"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/id"
+              },
+              "kind": {
+                "enum": [
+                  "choice",
+                  "toggle",
+                  "experience",
+                  "names"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              },
+              "options": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "count": {
+                "$ref": "#/definitions/count"
+              },
+              "fills": {
+                "type": "string",
+                "minLength": 1,
+                "description": "names only: the Experience whose blank shows the current name in the tracker."
+              }
             }
           }
         }
@@ -1829,16 +1889,31 @@
         "advancement": {
           "type": "object",
           "description": "Ship refit advancement (Series 16): vault size, advancement options (boxes to check) and compartments.",
-          "required": ["vault", "options", "compartments"],
+          "required": [
+            "vault",
+            "options",
+            "compartments"
+          ],
           "additionalProperties": false,
           "properties": {
             "vault": {
               "type": "object",
-              "required": ["base", "boxesPerExtraSlot"],
+              "required": [
+                "base",
+                "boxesPerExtraSlot"
+              ],
               "additionalProperties": false,
               "properties": {
-                "base": { "type": "integer", "minimum": 0, "description": "Vault slots at no advancement (0: the loadout holds 7 cards, and every two checked boxes add one more card to the vault)." },
-                "boxesPerExtraSlot": { "type": "integer", "minimum": 1, "description": "Checked boxes per extra vault slot (rounds down)." }
+                "base": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Vault slots at no advancement (0: the loadout holds 7 cards, and every two checked boxes add one more card to the vault)."
+                },
+                "boxesPerExtraSlot": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Checked boxes per extra vault slot (rounds down)."
+                }
               }
             },
             "options": {
@@ -1846,13 +1921,28 @@
               "minItems": 1,
               "items": {
                 "type": "object",
-                "required": ["id", "name"],
+                "required": [
+                  "id",
+                  "name"
+                ],
                 "additionalProperties": false,
                 "properties": {
-                  "id": { "$ref": "#/definitions/id" },
-                  "name": { "type": "string", "minLength": 1 },
-                  "boxes": { "type": "integer", "minimum": 1, "description": "Boxes to check for this option." },
-                  "boxesFromSize": { "type": "boolean", "description": "True: boxes equal the ship's size number (compartments)." },
+                  "id": {
+                    "$ref": "#/definitions/id"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "boxes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Boxes to check for this option."
+                  },
+                  "boxesFromSize": {
+                    "type": "boolean",
+                    "description": "True: boxes equal the ship's size number (compartments)."
+                  },
                   "gains": {
                     "type": "array",
                     "description": "The ways to take this option (the player picks one).",
@@ -1860,15 +1950,34 @@
                       "type": "object",
                       "additionalProperties": false,
                       "properties": {
-                        "hp": { "type": "integer" },
-                        "stress": { "type": "integer" },
-                        "evasion": { "type": "integer" },
-                        "thresholds": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer" } }
+                        "hp": {
+                          "type": "integer"
+                        },
+                        "stress": {
+                          "type": "integer"
+                        },
+                        "evasion": {
+                          "type": "integer"
+                        },
+                        "thresholds": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "integer"
+                          }
+                        }
                       }
                     }
                   },
-                  "alternatesWith": { "$ref": "#/definitions/id", "description": "Threshold options alternate with this one." },
-                  "compartment": { "type": "boolean", "description": "Taking this adds a compartment." }
+                  "alternatesWith": {
+                    "$ref": "#/definitions/id",
+                    "description": "Threshold options alternate with this one."
+                  },
+                  "compartment": {
+                    "type": "boolean",
+                    "description": "Taking this adds a compartment."
+                  }
                 }
               }
             },
@@ -1877,20 +1986,45 @@
               "minItems": 1,
               "items": {
                 "type": "object",
-                "required": ["id", "name", "rules"],
+                "required": [
+                  "id",
+                  "name",
+                  "rules"
+                ],
                 "additionalProperties": false,
                 "properties": {
-                  "id": { "$ref": "#/definitions/id" },
-                  "name": { "type": "string", "minLength": 1 },
-                  "rules": { "type": "string", "minLength": 1, "description": "Print markup: **bold** keywords." },
-                  "rollsOn": { "type": "string", "description": "Consumable type this compartment rolls on." },
+                  "id": {
+                    "$ref": "#/definitions/id"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "rules": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Print markup: **bold** keywords."
+                  },
+                  "rollsOn": {
+                    "type": "string",
+                    "description": "Consumable type this compartment rolls on."
+                  },
                   "spareSuits": {
                     "type": "object",
-                    "required": ["count", "slots"],
+                    "required": [
+                      "count",
+                      "slots"
+                    ],
                     "additionalProperties": false,
                     "properties": {
-                      "count": { "type": "integer", "minimum": 1 },
-                      "slots": { "type": "integer", "minimum": 1 }
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "slots": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
                     }
                   }
                 }

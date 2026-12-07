@@ -333,6 +333,9 @@ starheart-classes.[s13] Starheart classes.the pack validates; ten classes with t
 starheart-classes.[s13] Starheart classes.the printed card uses the swapped name and type,0
 starheart-classes.[s13] Starheart classes.trackers: VP and Serum Tokens = Spellcast + Tier, Sidekick armor 4 + Tier, Envoy Tokens 6,0
 starheart-classes.[s13] Starheart classes.word swaps on domain cards: Operative Spell/Magic -> Tech, Technomancer Codex Book -> Program, Soldier Dread Spellcast -> Strength,0
+starheart-classes.[s26] Starheart cleanup.Cataloger: Tier + Knowledge slots at mastery, one current name, kept by snapshots and checked on import,0
+starheart-classes.[s26] Starheart cleanup.Electronic Phenomenal Effect (mastery) raises the loadout to 6; before mastery, and for Neutronic, it stays 5,0
+starheart-classes.[s26] Starheart cleanup.tracker extras: Solarian mode and conjurations, Asanan Learner, Junk capped at 20,0
 starheart-exclusive.[s14] Starheart exclusive option.off: standard entries still appear beside Starheart ones,0
 starheart-exclusive.[s14] Starheart exclusive option.on without a Starheart option: that list stays standard,0
 starheart-exclusive.[s14] Starheart exclusive option.on: only Starheart classes, ancestries and communities are listed,0

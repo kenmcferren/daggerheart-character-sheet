@@ -182,7 +182,8 @@
       "features": [
         {
           "name": "Twin Energies",
-          "rules": "You have two modes, Graviton and Photon, between which you can switch at the start of your spotlight. When you switch, you may perform a Solar Conjuration of a Mote, Weapon, or Aura. Your conjurations take on your mode with each switch.\n- Solar Mote: Create a floating mote of energy that orbits you. You may choose to fire it at an adversary when you make a ranged attack roll for an additional +1d6 damage.\n- Solar Weapon: Create a melee weapon that deals d8 Tech damage and uses your Spellcast Trait. Then choose one: Very Close range, d10+2 damage, or the feature \"Reliable: +1 to attack rolls.\" Add your Tier and Spellcast Trait to your damage.\n- Solar Aura: Create a cloud of energy churning around you. When you take damage, you can destroy your Aura to reduce the damage by one threshold."
+          "rules": "You have two modes, Graviton and Photon, between which you can switch at the start of your spotlight. When you switch, you may perform a Solar Conjuration of a Mote, Weapon, or Aura. Your conjurations take on your mode with each switch.\n- Solar Mote: Create a floating mote of energy that orbits you. You may choose to fire it at an adversary when you make a ranged attack roll for an additional +1d6 damage.\n- Solar Weapon: Create a melee weapon that deals d8 Tech damage and uses your Spellcast Trait. Then choose one: Very Close range, d10+2 damage, or the feature \"Reliable: +1 to attack rolls.\" Add your Tier and Spellcast Trait to your damage.\n- Solar Aura: Create a cloud of energy churning around you. When you take damage, you can destroy your Aura to reduce the damage by one threshold.",
+          "playTrackers": [{"id":"solar-mode","kind":"choice","label":"Solar mode","options":["Graviton","Photon"]},{"id":"solar-mote","kind":"toggle","label":"Solar Mote"},{"id":"solar-weapon","kind":"toggle","label":"Solar Weapon"},{"id":"solar-aura","kind":"toggle","label":"Solar Aura"}]
         }
       ],
       "backgroundQuestions": [
@@ -909,7 +910,8 @@
         {
           "name": "Phenomenal Effect",
           "rules": "You can have up to 6 cards in your loadout.",
-          "level": "mastery"
+          "level": "mastery",
+          "loadoutMax": 6
         },
         {
           "name": "Abrupt Appearance",
@@ -1117,6 +1119,7 @@
         {
           "name": "Cataloger",
           "rules": "You have a log of creatures you've sampled with a number of slots equal to your Tier + your Knowledge. You can replace any name with any new sample you take. Mark a Stress to update your \"Form of _______\" Experience to a name on your list.",
+          "playTrackers": [{"id":"cataloger","kind":"names","label":"Sampled creatures","count":{"tier":true,"trait":"knowledge"},"fills":"Form of _______","note":"Mark a Stress to change your form to a name on the list"}],
           "level": "mastery"
         }
       ],

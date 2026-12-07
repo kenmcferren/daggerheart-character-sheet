@@ -96,3 +96,6 @@ Done and archived 2026-12-07: `Docs/archive/series-24.md`.
 
 ## Series 25: Starheart consumables in value order
 Done and archived 2026-12-07: `Docs/archive/series-25.md`.
+
+## Series 26: Starheart cleanup
+Done and archived 2026-12-07: `Docs/archive/series-26.md`.
