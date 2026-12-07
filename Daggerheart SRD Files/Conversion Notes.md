@@ -33,6 +33,7 @@ Weapons (primary and secondary, tiers 1–4), armor (tiers 1–4), combat wheelc
 - Feasts, Recording the Recipe: "The dish's name name, description…" (duplicated word in the SRD).
 - Tech-Based Campaigns Parts Reward table: "2 Shard, 2 Metals, 1 Component" (singular "Shard").
 - The adversary list on p. 96 says "Outer Realms Corruptor"; the stat block says "Outer Realms Corrupter". File uses the stat block spelling.
+- Blighting Strike (Dread): the SRD text runs "On a failure, you must spend a Hope or mark a Stress" into the last bullet. It applies to the whole roll, so here it is its own line after the bullets.
 - Domain card and feature names use straight/curly apostrophes and hyphens inconsistently in the PDF; normalized where obvious.
 
 ## Known imperfections (minor)

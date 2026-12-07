@@ -11,4 +11,6 @@ idx.forEach((s,j)=>{
   const dom=m?m[2]:'UNKNOWN';
   (cards[dom]??=[]).push({name:title(b[0].t.replace(/^[-–\s]+/,'').replace(/ - /g,'-')),level:m?+m[1]:null,domain:dom,type:m?m[3]:null,recall:rc?+rc[1]:null,text:toMd(b.slice(3),{level:4}),raw:b});
 });
+// Blighting Strike: the failure sentence belongs to the whole roll, not the last bullet (owner, 2026-12-06).
+for(const c of cards.Dread||[]) if(/^Blighting Strike$/i.test(c.name)) c.text=c.text.replace(/(deals half damage\.)\s+(On a failure,)/,'$1\n\n$2');
 export const cardCount=idx.length;
