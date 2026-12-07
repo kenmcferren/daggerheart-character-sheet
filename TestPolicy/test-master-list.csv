@@ -303,7 +303,7 @@ starfinder-communities.[s10] Starfinder communities option.Self Contained prints
 starfinder-communities.[s10] Starfinder communities option.the pack validates against the schema,1
 starfinder-communities.[s10] Starfinder communities option.the Starfinder supplements belong to the Starheart group, and no other supplement does,1
 starfinder-communities.[s10] Starfinder communities option.Wildsense is a situational Evasion footnote, not baked in,1
-starfinder-consumables.[s11] Starheart consumables option.[s25] each category runs 1 to 30 in list order, low value to high, and ids did not move with the numbers,1
+starfinder-consumables.[s11] Starheart consumables option.[s25] each category runs 1 to 30 in list order, low value to high, and ids did not move with the numbers,0
 starfinder-consumables.[s11] Starheart consumables option.off: standard potions only,1
 starfinder-consumables.[s11] Starheart consumables option.on: offers stims 1-6, 8, 9, 10 and not the standard potions,1
 starfinder-consumables.[s11] Starheart consumables option.on: the inventory picker offers all 120 with roll numbers, and picks go into the kit,1
