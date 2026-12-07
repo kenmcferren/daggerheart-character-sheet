@@ -42,7 +42,7 @@ describe('[s20] Consumables in the gear dialog', () => {
     const list = consumableChoices(starheart)
     expect(list).toHaveLength(120)
     expect([...new Set(list.map((c) => c.group))]).toEqual(['Cypher', 'Gadget', 'Ordnance', 'Stim'])
-    expect(list[1]).toMatchObject({ label: '2. Displacement Token', group: 'Cypher' })
+    expect(list[1]).toMatchObject({ label: '2. Midas Flask', group: 'Cypher' })
     expect(list[1].rules).toMatch(/^Cypher 2: /)
   })
 
@@ -71,7 +71,7 @@ describe('[s20] Consumables in the gear dialog', () => {
     // Starheart items carry their type and number as a tag.
     const sg = seedGear(ch, starheart)
     addConsumable(sg, pick(starheart, 'Displacement Token'))
-    expect(deriveStats(withGear(ch, sg), starheart).inventory.ruled.at(-1)).toMatchObject({ name: 'Displacement Token', tag: 'Cypher 2' })
+    expect(deriveStats(withGear(ch, sg), starheart).inventory.ruled.at(-1)).toMatchObject({ name: 'Displacement Token', tag: 'Cypher 16' })
   })
 
   it('the PDF prints each held consumable with its rules text, inside the margins', { timeout: 60000 }, async () => {

@@ -45,9 +45,17 @@ describe('[s11] Starheart consumables option', () => {
     const ch = withPotion('stim-1')
     ch.creation = { ...creationOf(ch), consumables: ['cypher-2', 'ordnance-5'] }
     const kit = deriveStats(ch, on).kit
-    expect(kit.some((k) => /^Displacement Token \(Cypher 2:/.test(k))).toBe(true)
-    expect(kit.some((k) => /\(Ordnance 5:/.test(k))).toBe(true)
+    expect(kit.some((k) => /^Displacement Token \(Cypher 16:/.test(k))).toBe(true)
+    expect(kit.some((k) => /^Flux Grenade \(Ordnance 12:/.test(k))).toBe(true)
     expect(equipmentIssues(ch, on)).toEqual([])
+  })
+  it('[s25] each category runs 1 to 30 in list order, low value to high, and ids did not move with the numbers', () => {
+    for (const [type, first, last] of [['cypher', 'Bonding Honey', 'Sprite Bottle'], ['gadget', 'Glowspore Pod', 'Emergency Deflector'], ['ordnance', 'Flash-Freeze Charge', 'Orbital Bombardment Beacon'], ['stim', 'Stride Stim', 'Absalom Feast Pack']]) {
+      const list = on.consumables.filter((c) => c.type === type)
+      expect(list.map((c) => c.number)).toEqual(Array.from({ length: 30 }, (_, n) => n + 1))
+      expect([list[0].name, list[29].name]).toEqual([first, last])
+    }
+    expect(on.consumables.find((c) => c.id === 'cypher-1')).toMatchObject({ name: 'Sprite Bottle', number: 30 })
   })
   it('on: two starting stims are required (may repeat), both go into the kit', () => {
     const ch = withPotion('stim-1')

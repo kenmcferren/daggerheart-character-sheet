@@ -75,6 +75,8 @@ export function GearPanel({ ch, setup, updateVersion, onGear }: {
     setDraft(gearFromPicks(draft, next.choices.equipmentIds, setup))
   }
   const consumables = consumableChoices(setup)
+  // Pack consumables show the pack's current text, so a renumbered Starheart item does not keep the number stored in the save.
+  const rulesOf = (it: GearItem) => consumables.find((c) => c.id === it.entryId)?.rules ?? it.rules
   const consumableGroups = [...new Set(consumables.map((c) => c.group))]
   const carryable = [...weapons].sort((a, b) => (a.tier ?? 0) - (b.tier ?? 0) || String(a.name).localeCompare(String(b.name)))
   const save = () => void store({ ...draft, items: draft.items.map((i) => ({ ...i, name: i.name.trim() })).filter((i) => i.name) })
@@ -111,7 +113,7 @@ export function GearPanel({ ch, setup, updateVersion, onGear }: {
             <input aria-label="How many" type="number" min={0} inputMode="numeric" value={it.qty}
               onChange={(e) => edit((g) => { g.items[n].qty = Math.max(0, Math.floor(Number(e.target.value) || 0)) })} />
             <button type="button" onClick={() => edit((g) => { g.items.splice(n, 1) })}>Remove</button>
-            {it.rules && <span className="hint">{it.rules}</span>}
+            {rulesOf(it) && <span className="hint">{rulesOf(it)}</span>}
           </div>
         ))}
       </div>

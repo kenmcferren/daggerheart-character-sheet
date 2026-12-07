@@ -12,5 +12,6 @@ Daggerheart guided character creation/level-up website, now an installable web a
 - Wiki data: `node scripts/wiki/build-wiki.mjs` writes `src/wiki/wiki.json` (SRD Markdown + live Starheart pack + ship prose from `v-final.md`) and `src/wiki/links.json` (app names and game terms to wiki places; terms in `scripts/wiki/terms.json`). Rerun after SRD or pack edits; the `[s19]` wiki-data test fails while it is stale. The standalone `rules-reference.html` is retired.
 
 ## Very next action
-- Series 24 (short wording for the 120 SRD consumables) archived 2026-12-07 after the owner approved the wording. No series is in progress: pick the next from `long-term-to-do.md`, `Docs/deferred-queue.md` or Series 6.
+- Series 24 (short wording for the 120 SRD consumables) archived 2026-12-07 after the owner approved the wording. Committed `591c82c` and live.
+- Series 25 (Starheart consumables in value order, `Docs/plan.md`) is built and tested, all four orders approved by the owner; committed, not yet pushed or archived.
 - Everything committed before Series 24 is validated (owner tested on phone and PC, 2026-12-07); do not list old live checks as open. Owner reports bugs in new conversations.
