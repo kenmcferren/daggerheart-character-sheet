@@ -279,6 +279,7 @@ const starheartRules = (c: ConsumableDef) => `${CONSUMABLE_LABEL[c.type] ?? c.ty
 /**
  * Consumables the gear dialog offers: the Starheart list when the Starheart Consumables option is on (by type, in roll order);
  * otherwise the SRD consumables (core set, then the Hope & Fear expansion, A to Z) plus frame pool additions such as Western Dynamite.
+ * SRD entries show their full `rules` here; the sheet prints `short` (see `ruledItem`).
  */
 export function consumableChoices(setup: CreationSetup): ConsumableChoice[] {
   if (setup.consumables.length) {
@@ -294,9 +295,9 @@ export function consumableChoices(setup: CreationSetup): ConsumableChoice[] {
   const sets = [...new Set(base.map((e) => String(e.expansion ?? 'core')))]
   return [
     ...sets.flatMap((set) => base.filter((e) => String(e.expansion ?? 'core') === set).sort(az)
-      .map((e) => ({ id: e.id, name: String(e.name), label: String(e.name), group: CONSUMABLE_SET[set] ?? set, rules: String(e.short ?? e.rules ?? '') }))),
+      .map((e) => ({ id: e.id, name: String(e.name), label: String(e.name), group: CONSUMABLE_SET[set] ?? set, rules: String(e.rules ?? '') }))),
     ...contribs.flatMap((c) => (c.entries as Item[]).slice().sort(az)
-      .map((e) => ({ id: e.id, name: String(e.name), label: String(e.name), group: frames.find((f) => f.id === c.source)?.name ?? c.source, rules: String(e.short ?? e.rules ?? '') }))),
+      .map((e) => ({ id: e.id, name: String(e.name), label: String(e.name), group: frames.find((f) => f.id === c.source)?.name ?? c.source, rules: String(e.rules ?? '') }))),
   ]
 }
 

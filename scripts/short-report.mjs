@@ -18,6 +18,9 @@ console.log(lines.join('\n'))
 
 // Side-by-side review file per condensed class: SRD wording next to the sheet wording.
 mkdirSync('TestArtifacts/short-review', { recursive: true })
+const cons = c.equipment.filter((e) => e.category === 'consumable')
+const cw = (k) => cons.reduce((n, e) => n + w(e[k]), 0)
+console.log(`consumables: ${cw('rules')} SRD words, ${cw('short')} sheet words`)
 const esc = (t) => (t ?? '').replace(/\|/g, '\|').replace(/\n/g, '<br>')
 for (const k of c.classes) {
   const sections = [['Class', [k.hopeFeature, ...k.features]], ...c.subclasses.filter((s) => s.class === k.id).map((s) => [s.name, s.features]), ['Stances', k.stances ?? []], ['Companion options', k.companion?.levelUpOptions ?? []]]
@@ -31,3 +34,10 @@ for (const k of c.classes) {
   }
   writeFileSync(`TestArtifacts/short-review/${k.id}.md`, out.join('\n'))
 }
+const consOut = ['# Consumables: SRD wording vs sheet wording', '', 'Sheet wording prints on page 2; the gear dialog and wiki keep the SRD wording.', '']
+for (const [set, title] of [['core', 'Core set'], ['hope-and-fear', 'Hope & Fear expansion']]) {
+  consOut.push(`## ${title}`, '', '| # | consumable | SRD wording | sheet wording |', '|---|---|---|---|')
+  for (const e of cons.filter((x) => x.expansion === set)) consOut.push(`| ${e.roll} | ${e.name} | ${esc(e.rules)} | ${e.short === e.rules ? '(same)' : esc(e.short)} |`)
+  consOut.push('')
+}
+writeFileSync('TestArtifacts/short-review/consumables.md', consOut.join('\n'))

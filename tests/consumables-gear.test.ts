@@ -66,7 +66,7 @@ describe('[s20] Consumables in the gear dialog', () => {
     expect(inv.plain).toContain('A torch')
     expect(inv.plain.some((l) => /Potion|Dynamite/.test(l))).toBe(false)
     expect(inv.ruled.map((r) => r.name)).toEqual(['Minor Health Potion', 'Stride Potion', 'Dynamite'])
-    expect(inv.ruled.find((r) => r.name === 'Stride Potion')?.rules).toBe('You gain a +1 bonus to your next Agility Roll.')
+    expect(inv.ruled.find((r) => r.name === 'Stride Potion')?.rules).toBe('+1 bonus to your next Agility Roll.')
     expect(inv.ruled.find((r) => r.name === 'Dynamite')?.rules).toMatch(/^You can light this dynamite/)
     // Starheart items carry their type and number as a tag.
     const sg = seedGear(ch, starheart)
@@ -82,7 +82,7 @@ describe('[s20] Consumables in the gear dialog', () => {
     addConsumable(g, pick(plain, 'Blood of the Yorgi'))
     const marks = await withRecording(() => renderSheet(withGear(ch, g), plain, fonts))
     const text = marks.filter((m) => m.kind === 'text').map((m) => m.text).join(' ').replace(/\s+/g, ' ')
-    expect(text).toContain('Stride Potion (x2): You gain a +1 bonus to your next Agility Roll.')
+    expect(text).toContain('Stride Potion (x2): +1 bonus to your next Agility Roll.')
     expect(text).toContain('Blood of the Yorgi:')
     expect(marks.filter(outside)).toEqual([])
   })

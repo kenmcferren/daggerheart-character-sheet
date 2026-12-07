@@ -91,3 +91,5 @@ Done and archived 2026-12-05: `Docs/archive/series-22.md`.
 ## Series 23: Creator in the app frame
 Done and archived 2026-12-06: `Docs/archive/series-23.md`.
 
+## Series 24: Short wording for SRD consumables
+Done and archived 2026-12-07: `Docs/archive/series-24.md`.

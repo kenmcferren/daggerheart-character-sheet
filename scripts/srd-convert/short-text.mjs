@@ -103,3 +103,15 @@ export function applyDomainShort(domainCards, domains, dir = 'scripts/srd-conver
   }
   return applied
 }
+
+// SRD consumables: scripts/srd-convert/short-heritage/consumables.json = { "<entryId>": "condensed rules" }, every consumable present.
+export function applyConsumableShort(equipment, file = 'scripts/srd-convert/short-heritage/consumables.json') {
+  const src = JSON.parse(readFileSync(file, 'utf8'))
+  const list = equipment.filter((e) => e.category === 'consumable')
+  for (const id of Object.keys(src)) if (!list.some((e) => e.id === id)) throw new Error(`${file}: unknown consumable ${id}`)
+  for (const e of list) {
+    if (typeof src[e.id] !== 'string' || !src[e.id].trim()) throw new Error(`${file}: missing short for ${e.id}`)
+    e.short = src[e.id]
+  }
+  return list.length
+}

@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { structureClassExtras, addUses } from './class-extras.mjs'
 import { buildLevelUpRules } from './level-up-rules.mjs'
-import { applyShortText, applyHeritageShort, applyDomainShort } from './short-text.mjs'
+import { applyShortText, applyHeritageShort, applyDomainShort, applyConsumableShort } from './short-text.mjs'
 import { applyResourceTrackers } from './resource-trackers.mjs'
 import { applyStatBonuses, applyStatNotes } from './stat-notes.mjs'
 
@@ -160,6 +160,7 @@ for (const f of ls('Equipment')) {
   }
 }
 
+console.log(`consumable short text applied to ${applyConsumableShort(equipment)} entries`)
 console.log(`stat bonuses applied to ${applyStatBonuses(classes, subclasses, ancestries)} features`)
 console.log(`stat notes applied to ${applyStatNotes(subclasses, domainCards, equipment)} entries`)
 

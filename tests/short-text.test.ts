@@ -91,3 +91,25 @@ describe('[s5] condensed domain cards', () => {
     }
   })
 })
+
+describe('[s24] condensed SRD consumables', () => {
+  const list = (core.content.equipment as any[]).filter((e) => e.category === 'consumable')
+  // "Hit Point(s)" prints as HP; numbers compare as a set of digits.
+  const norm = (t: string) => t.replace(/Hit Points?/g, 'HP').replace('this knowledge', 'this') // Knowledge Stone: not the trait
+  const nums = (t: string) => [...new Set(t.match(/[+−]?\d*d\d+(?:\+\d+)?|[+−]\d+|\d+/g) ?? [])].sort()
+  const TERMS = ['Melee range', 'Very Close range', '(?<!Very )Close range', '(?<!Very )Far range', 'Very Far range', 'Agility', 'Strength', 'Finesse', 'Instinct', 'Presence', 'Knowledge', 'Proficiency', 'Evasion',
+    'damage thresholds', 'Armor Slot', 'HP', 'Stress', 'a Hope|\\d Hope|of Hope', 'a Fear|with Fear', 'Experience', 'Hidden', 'Vulnerable', 'Restrain', 'Ignite', 'Corrode', 'Ablaze', 'temporarily', 'Reaction Roll', 'magic damage', 'direct',
+    'next rest', 'long rest', 'short rest', 'end of the scene', 'next sunrise', 'minimum', 'tier', 'your level', 'vault', 'loadout', 'death move', 'scar', 'downtime move(?! (?:during|also|to))', 'allies|an ally', 'adversar', 'all targets', 'all creatures', 'next successful attack']
+  it('all 120 have a short that is no longer than the SRD text', () => {
+    expect(list).toHaveLength(120)
+    for (const e of list) { expect(e.short, e.name).toBeTruthy(); expect(words(e.short), e.name).toBeLessThanOrEqual(words(e.rules)) }
+  })
+  it('every short keeps exactly the SRD numbers and dice', () => {
+    const digits = (t: string) => nums(t.replace(/(\d)-foot/g, '$1 feet'))
+    for (const e of list) expect(digits(e.short), e.name).toEqual(digits(e.rules))
+  })
+  it('every short keeps the SRD game terms: ranges, traits, conditions, costs, durations', () => {
+    const lost = list.flatMap((e) => TERMS.filter((t) => new RegExp(t, 'i').test(norm(e.rules)) !== new RegExp(t, 'i').test(norm(e.short))).map((t) => `${e.name}: ${t}`))
+    expect(lost).toEqual([])
+  })
+})

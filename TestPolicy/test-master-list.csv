@@ -277,6 +277,9 @@ ship-advancement.[s16] Ship advancement engine.vault: new cards go in until it i
 ship-advancement.[s16] Ship refit page.a full vault (7 cards) and three compartments still print inside the margins,0
 ship-advancement.[s16] Ship refit page.a ship with no advancements and no vault prints only its two pages, as before,0
 ship-advancement.[s16] Ship refit page.an advanced ship adds a refit page: stat gains on the front, checked boxes dark, vault cards, compartments, Suit Locker spare suits as light grey boxes,0
+short-text.[s24] condensed SRD consumables.all 120 have a short that is no longer than the SRD text,0
+short-text.[s24] condensed SRD consumables.every short keeps exactly the SRD numbers and dice,0
+short-text.[s24] condensed SRD consumables.every short keeps the SRD game terms: ranges, traits, conditions, costs, durations,0
 short-text.[s5] condensed campaign rules.every campaign rule with a short is no longer than the SRD text and adds no numbers (table cells included),1
 short-text.[s5] condensed campaign rules.table rows all have as many cells as the header,1
 short-text.[s5] condensed domain cards.every card short is no longer than the SRD text, adds no numbers, and keeps grimoire spell lines and once-per wording,1

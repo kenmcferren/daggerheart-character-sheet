@@ -6423,7 +6423,8 @@
         "category": "consumable",
         "roll": 1,
         "rules": "You gain a +1 bonus to your next Agility Roll.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "+1 bonus to your next Agility Roll."
       },
       {
         "id": "consumable.bolster-potion",
@@ -6431,7 +6432,8 @@
         "category": "consumable",
         "roll": 2,
         "rules": "You gain a +1 bonus to your next Strength Roll.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "+1 bonus to your next Strength Roll."
       },
       {
         "id": "consumable.control-potion",
@@ -6439,7 +6441,8 @@
         "category": "consumable",
         "roll": 3,
         "rules": "You gain a +1 bonus to your next Finesse Roll.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "+1 bonus to your next Finesse Roll."
       },
       {
         "id": "consumable.attune-potion",
@@ -6447,7 +6450,8 @@
         "category": "consumable",
         "roll": 4,
         "rules": "You gain a +1 bonus to your next Instinct Roll.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "+1 bonus to your next Instinct Roll."
       },
       {
         "id": "consumable.charm-potion",
@@ -6455,7 +6459,8 @@
         "category": "consumable",
         "roll": 5,
         "rules": "You gain a +1 bonus to your next Presence Roll.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "+1 bonus to your next Presence Roll."
       },
       {
         "id": "consumable.enlighten-potion",
@@ -6463,7 +6468,8 @@
         "category": "consumable",
         "roll": 6,
         "rules": "You gain a +1 bonus to your next Knowledge Roll.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "+1 bonus to your next Knowledge Roll."
       },
       {
         "id": "consumable.minor-health-potion",
@@ -6471,7 +6477,8 @@
         "category": "consumable",
         "roll": 7,
         "rules": "Clear 1d4 HP.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Clear 1d4 HP."
       },
       {
         "id": "consumable.minor-stamina-potion",
@@ -6479,7 +6486,8 @@
         "category": "consumable",
         "roll": 8,
         "rules": "Clear 1d4 Stress.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Clear 1d4 Stress."
       },
       {
         "id": "consumable.grindletooth-venom",
@@ -6487,7 +6495,8 @@
         "category": "consumable",
         "roll": 9,
         "rules": "You can apply this venom to a weapon that deals physical damage to add a d6 to your next damage roll with that weapon.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Apply to a physical damage weapon to add a d6 to your next damage roll with it."
       },
       {
         "id": "consumable.varik-leaves",
@@ -6495,7 +6504,8 @@
         "category": "consumable",
         "roll": 10,
         "rules": "You can eat these paired leaves to immediately gain 2 Hope.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Eat to gain 2 Hope."
       },
       {
         "id": "consumable.vial-of-moondrip",
@@ -6503,7 +6513,8 @@
         "category": "consumable",
         "roll": 11,
         "rules": "When you drink the contents of this vial, you can see in total darkness until your next rest.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Drink to see in total darkness until your next rest."
       },
       {
         "id": "consumable.unstable-arcane-shard",
@@ -6511,7 +6522,8 @@
         "category": "consumable",
         "roll": 12,
         "rules": "You can make a Finesse Roll to throw this shard at a group of adversaries within Far range. Targets you succeed against take 1d20 magic damage.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Make a Finesse Roll to throw at a group of adversaries within Far range. Targets you succeed against take 1d20 magic damage."
       },
       {
         "id": "consumable.potion-of-stability",
@@ -6519,7 +6531,8 @@
         "category": "consumable",
         "roll": 13,
         "rules": "You can drink this potion to choose one additional downtime move.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Choose one additional downtime move."
       },
       {
         "id": "consumable.improved-grindletooth-venom",
@@ -6527,7 +6540,8 @@
         "category": "consumable",
         "roll": 14,
         "rules": "You can apply this venom to a weapon that deals physical damage to add a d8 to your next damage roll with that weapon.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Apply to a physical damage weapon to add a d8 to your next damage roll with it."
       },
       {
         "id": "consumable.morphing-clay",
@@ -6535,7 +6549,8 @@
         "category": "consumable",
         "roll": 15,
         "rules": "You can spend a Hope to use this clay, altering your face enough to make you unrecognizable until your next rest.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Spend a Hope to alter your face, becoming unrecognizable until your next rest."
       },
       {
         "id": "consumable.vial-of-darksmoke",
@@ -6544,6 +6559,7 @@
         "roll": 16,
         "rules": "When an adversary attacks you, use this vial and roll a number of d6s equal to your Agility. Add the highest result to your Evasion against the attack.",
         "expansion": "core",
+        "short": "When an adversary attacks you, roll a number of d6s equal to your Agility. Add the highest result to your Evasion against the attack.",
         "statNote": {
           "kind": "situational",
           "stats": [
@@ -6558,7 +6574,8 @@
         "category": "consumable",
         "roll": 17,
         "rules": "Eat this root to leap up to Far range once without needing to roll.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Eat to leap up to Far range once without a roll."
       },
       {
         "id": "consumable.snap-powder",
@@ -6566,7 +6583,8 @@
         "category": "consumable",
         "roll": 18,
         "rules": "Mark a Stress and clear a HP.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Mark a Stress and clear a HP."
       },
       {
         "id": "consumable.health-potion",
@@ -6574,7 +6592,8 @@
         "category": "consumable",
         "roll": 19,
         "rules": "Clear 1d4+1 HP.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Clear 1d4+1 HP."
       },
       {
         "id": "consumable.stamina-potion",
@@ -6582,7 +6601,8 @@
         "category": "consumable",
         "roll": 20,
         "rules": "Clear 1d4+1 Stress.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Clear 1d4+1 Stress."
       },
       {
         "id": "consumable.armor-stitcher",
@@ -6590,7 +6610,8 @@
         "category": "consumable",
         "roll": 21,
         "rules": "You can use this stitcher to spend any number of Hope and clear that many Armor Slots.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Spend any number of Hope to clear that many Armor Slots."
       },
       {
         "id": "consumable.gill-salve",
@@ -6598,7 +6619,8 @@
         "category": "consumable",
         "roll": 22,
         "rules": "You can apply this salve to your neck to breathe underwater for a number of minutes equal to your level.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Apply to your neck to breathe underwater for minutes equal to your level."
       },
       {
         "id": "consumable.replication-parchment",
@@ -6606,7 +6628,8 @@
         "category": "consumable",
         "roll": 23,
         "rules": "By touching this piece of parchment to another, you can perfectly copy the second parchment’s contents. Once used, this parchment becomes mundane paper.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Touch to another parchment to perfectly copy its contents. Then becomes mundane paper."
       },
       {
         "id": "consumable.improved-arcane-shard",
@@ -6614,7 +6637,8 @@
         "category": "consumable",
         "roll": 24,
         "rules": "You can make a Finesse Roll to throw this shard at a group of adversaries within Far range. Targets you succeed against take 2d20 magic damage.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Make a Finesse Roll to throw at a group of adversaries within Far range. Targets you succeed against take 2d20 magic damage."
       },
       {
         "id": "consumable.major-stride-potion",
@@ -6622,7 +6646,8 @@
         "category": "consumable",
         "roll": 25,
         "rules": "You gain a +1 bonus to your Agility until your next rest.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "+1 bonus to your Agility until your next rest."
       },
       {
         "id": "consumable.major-bolster-potion",
@@ -6630,7 +6655,8 @@
         "category": "consumable",
         "roll": 26,
         "rules": "You gain a +1 bonus to your Strength until your next rest.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "+1 bonus to your Strength until your next rest."
       },
       {
         "id": "consumable.major-control-potion",
@@ -6638,7 +6664,8 @@
         "category": "consumable",
         "roll": 27,
         "rules": "You gain a +1 bonus to your Finesse until your next rest.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "+1 bonus to your Finesse until your next rest."
       },
       {
         "id": "consumable.major-attune-potion",
@@ -6646,7 +6673,8 @@
         "category": "consumable",
         "roll": 28,
         "rules": "You gain a +1 bonus to your Instinct until your next rest.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "+1 bonus to your Instinct until your next rest."
       },
       {
         "id": "consumable.major-charm-potion",
@@ -6654,7 +6682,8 @@
         "category": "consumable",
         "roll": 29,
         "rules": "You gain a +1 bonus to your Presence until your next rest.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "+1 bonus to your Presence until your next rest."
       },
       {
         "id": "consumable.major-enlighten-potion",
@@ -6662,7 +6691,8 @@
         "category": "consumable",
         "roll": 30,
         "rules": "You gain a +1 bonus to your Knowledge until your next rest.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "+1 bonus to your Knowledge until your next rest."
       },
       {
         "id": "consumable.blood-of-the-yorgi",
@@ -6670,7 +6700,8 @@
         "category": "consumable",
         "roll": 31,
         "rules": "You can drink this blood to disappear from where you are and immediately reappear at a point you can see within Very Far range.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Drink to disappear and immediately reappear at a point you can see within Very Far range."
       },
       {
         "id": "consumable.homets-secret-potion",
@@ -6678,7 +6709,8 @@
         "category": "consumable",
         "roll": 32,
         "rules": "After drinking this potion, the next successful attack you make critically succeeds.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Your next successful attack critically succeeds."
       },
       {
         "id": "consumable.redthorn-saliva",
@@ -6686,7 +6718,8 @@
         "category": "consumable",
         "roll": 33,
         "rules": "You can apply this saliva to a weapon that deals physical damage to add a d12 to your next damage roll with that weapon.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Apply to a physical damage weapon to add a d12 to your next damage roll with it."
       },
       {
         "id": "consumable.channelstone",
@@ -6694,7 +6727,8 @@
         "category": "consumable",
         "roll": 34,
         "rules": "You can use this stone to take a spell or grimoire from your vault, use it once, and return it to your vault.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Take a spell or grimoire from your vault, use it once, and return it to your vault."
       },
       {
         "id": "consumable.mythic-dust",
@@ -6702,7 +6736,8 @@
         "category": "consumable",
         "roll": 35,
         "rules": "You can apply this dust to a weapon that deals magic damage to add a d12 to your next damage roll with that weapon.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Apply to a magic damage weapon to add a d12 to your next damage roll with it."
       },
       {
         "id": "consumable.acidpaste",
@@ -6710,7 +6745,8 @@
         "category": "consumable",
         "roll": 36,
         "rules": "This paste eats away walls and other surfaces in bright flashes.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Eats away walls and other surfaces in bright flashes."
       },
       {
         "id": "consumable.hopehold-flare",
@@ -6718,7 +6754,8 @@
         "category": "consumable",
         "roll": 37,
         "rules": "When you use this flare, allies within Close range roll a d6 when they spend a Hope. On a result of 6, they gain the effect of that Hope without spending it. The flare lasts until the end of the scene.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Until the end of the scene, allies within Close range roll a d6 when they spend a Hope. On a 6, they gain that Hope’s effect without spending it."
       },
       {
         "id": "consumable.major-arcane-shard",
@@ -6726,7 +6763,8 @@
         "category": "consumable",
         "roll": 38,
         "rules": "You can make a Finesse Roll to throw this shard at a group of adversaries within Far range. Targets you succeed against take 4d20 magic damage.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Make a Finesse Roll to throw at a group of adversaries within Far range. Targets you succeed against take 4d20 magic damage."
       },
       {
         "id": "consumable.featherbone",
@@ -6734,7 +6772,8 @@
         "category": "consumable",
         "roll": 39,
         "rules": "You can use this bone to control your falling speed for a number of minutes equal to your level.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Control your falling speed for minutes equal to your level."
       },
       {
         "id": "consumable.circle-of-the-void",
@@ -6742,7 +6781,8 @@
         "category": "consumable",
         "roll": 40,
         "rules": "Mark a Stress to create a void that extends up to Far range. No magic can be cast inside the void, and creatures within the void are immune to magic damage.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Mark a Stress to create a void up to Far range. Inside it, no magic can be cast and creatures are immune to magic damage."
       },
       {
         "id": "consumable.sun-tree-sap",
@@ -6750,7 +6790,8 @@
         "category": "consumable",
         "roll": 41,
         "rules": "Consume this sap to roll a d6. On a result of 5–6, clear 2 HP. On a result of 2–4, clear 3 Stress. On a result of 1, see through the veil of death and return changed, gaining one scar.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Consume and roll a d6. 5–6: clear 2 HP. 2–4: clear 3 Stress. 1: see through the veil of death and return changed, gaining one scar."
       },
       {
         "id": "consumable.dripfang-poison",
@@ -6758,7 +6799,8 @@
         "category": "consumable",
         "roll": 42,
         "rules": "A creature who consumes this poison takes 8d10 direct magic damage.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "A creature who consumes this takes 8d10 direct magic damage."
       },
       {
         "id": "consumable.major-health-potion",
@@ -6766,7 +6808,8 @@
         "category": "consumable",
         "roll": 43,
         "rules": "Clear 1d4+2 HP.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Clear 1d4+2 HP."
       },
       {
         "id": "consumable.major-stamina-potion",
@@ -6774,7 +6817,8 @@
         "category": "consumable",
         "roll": 44,
         "rules": "Clear 1d4+2 Stress.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Clear 1d4+2 Stress."
       },
       {
         "id": "consumable.ogre-musk",
@@ -6782,7 +6826,8 @@
         "category": "consumable",
         "roll": 45,
         "rules": "You can use this musk to prevent anyone from tracking you by mundane or magical means until your next rest.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "No one can track you by mundane or magical means until your next rest."
       },
       {
         "id": "consumable.wingsprout",
@@ -6790,7 +6835,8 @@
         "category": "consumable",
         "roll": 46,
         "rules": "You gain magic wings that allow you to fly for a number of minutes equal to your level.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Gain magic wings and fly for minutes equal to your level."
       },
       {
         "id": "consumable.jar-of-lost-voices",
@@ -6798,7 +6844,8 @@
         "category": "consumable",
         "roll": 47,
         "rules": "You can open this jar to release a deafening echo of voices for a number of minutes equal to your Instinct. Creatures within Far range unprepared for the sound take 6d8 magic damage.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Open to release a deafening echo for minutes equal to your Instinct. Creatures within Far range unprepared for the sound take 6d8 magic damage."
       },
       {
         "id": "consumable.dragonbloom-tea",
@@ -6806,7 +6853,8 @@
         "category": "consumable",
         "roll": 48,
         "rules": "You can drink this tea to unleash a fiery breath attack. Make an Instinct Roll against all adversaries in front of you within Close range. Targets you succeed against take d20 physical damage using your Proficiency.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Drink to breathe fire: make an Instinct Roll against all adversaries in front of you within Close range. Targets you succeed against take d20 physical damage using your Proficiency."
       },
       {
         "id": "consumable.bridge-seed",
@@ -6814,7 +6862,8 @@
         "category": "consumable",
         "roll": 49,
         "rules": "Thick vines grow from your location to a point of your choice within Far range, allowing you to climb up or across them. The vines dissipate on your next short rest.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Grow thick vines from your location to a point within Far range that you can climb up or across. They dissipate on your next short rest."
       },
       {
         "id": "consumable.sleeping-sap",
@@ -6822,7 +6871,8 @@
         "category": "consumable",
         "roll": 50,
         "rules": "You can drink this potion to fall asleep for a full night’s rest. You clear all Stress upon waking.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Drink to fall asleep for a full night’s rest. Clear all Stress upon waking."
       },
       {
         "id": "consumable.feast-of-xuria",
@@ -6830,7 +6880,8 @@
         "category": "consumable",
         "roll": 51,
         "rules": "You can eat this meal to clear all HP and Stress and gain 1d4 Hope.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Eat to clear all HP and Stress and gain 1d4 Hope."
       },
       {
         "id": "consumable.bonding-honey",
@@ -6838,7 +6889,8 @@
         "category": "consumable",
         "roll": 52,
         "rules": "This honey can be used to glue two objects together permanently.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Glue two objects together permanently."
       },
       {
         "id": "consumable.shrinking-potion",
@@ -6846,7 +6898,8 @@
         "category": "consumable",
         "roll": 53,
         "rules": "You can drink this potion to halve your size until you choose to drop this form or your next rest. While in this form, you have a +2 bonus to Agility and a −1 penalty to your Proficiency.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Halve your size until you drop this form or your next rest. While in this form: +2 bonus to Agility, −1 penalty to Proficiency."
       },
       {
         "id": "consumable.growing-potion",
@@ -6854,7 +6907,8 @@
         "category": "consumable",
         "roll": 54,
         "rules": "You can drink this potion to double your size until you choose to drop this form or your next rest. While in this form, you have a +2 bonus to Strength and a +1 bonus to your Proficiency.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Double your size until you drop this form or your next rest. While in this form: +2 bonus to Strength, +1 bonus to Proficiency."
       },
       {
         "id": "consumable.knowledge-stone",
@@ -6862,7 +6916,8 @@
         "category": "consumable",
         "roll": 55,
         "rules": "If you die while holding this stone, an ally can take a card from your loadout to place in their loadout or vault. After they take this knowledge, the stone crumbles.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "If you die while holding this, an ally can take a card from your loadout into their loadout or vault."
       },
       {
         "id": "consumable.sweet-moss",
@@ -6870,7 +6925,8 @@
         "category": "consumable",
         "roll": 56,
         "rules": "You can consume this moss during a rest to clear 1d10 HP or 1d10 Stress.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Consume during a rest to clear 1d10 HP or 1d10 Stress."
       },
       {
         "id": "consumable.blinding-orb",
@@ -6878,7 +6934,8 @@
         "category": "consumable",
         "roll": 57,
         "rules": "You can activate this orb to create a flash of bright light. All targets within Close range become Vulnerable until they mark HP.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Flash bright light: all targets within Close range become Vulnerable until they mark HP."
       },
       {
         "id": "consumable.death-tea",
@@ -6886,7 +6943,8 @@
         "category": "consumable",
         "roll": 58,
         "rules": "After you drink this tea, you instantly kill your target when you critically succeed on an attack. If you don’t critically succeed on an attack before your next long rest, you die.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "After drinking, when you critically succeed on an attack, you instantly kill the target. If you don’t before your next long rest, you die."
       },
       {
         "id": "consumable.mirror-of-marigold",
@@ -6894,7 +6952,8 @@
         "category": "consumable",
         "roll": 59,
         "rules": "When you take damage, you can spend a Hope to negate that damage, after which the mirror shatters.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "When you take damage, spend a Hope to negate it. The mirror then shatters."
       },
       {
         "id": "consumable.stardrop",
@@ -6902,7 +6961,8 @@
         "category": "consumable",
         "roll": 60,
         "rules": "You can use this stardrop to summon a hailstorm of comets that deals 8d20 physical damage to all targets within Very Far range.",
-        "expansion": "core"
+        "expansion": "core",
+        "short": "Summon a hailstorm of comets that deals 8d20 physical damage to all targets within Very Far range."
       },
       {
         "id": "consumable.warding-candle",
@@ -6910,7 +6970,8 @@
         "category": "consumable",
         "roll": 1,
         "rules": "You can light this candle to fill an area within Close range with a halo of light. A creature outside the halo can’t enter it if they have ill intent toward a creature within it. The candle burns for an hour.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Light to fill an area within Close range with a halo for an hour. Creatures outside can’t enter it with ill intent toward a creature within it."
       },
       {
         "id": "consumable.iridian-dust",
@@ -6918,7 +6979,8 @@
         "category": "consumable",
         "roll": 2,
         "rules": "This multicolored powder sticks to everything and prevents creatures covered in it from becoming Hidden.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Sticks to everything. Creatures covered in it can’t become Hidden."
       },
       {
         "id": "consumable.verglasian-seed",
@@ -6926,7 +6988,8 @@
         "category": "consumable",
         "roll": 3,
         "rules": "You can use this ice shard to instantly freeze an area of water up to Close range.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Instantly freeze an area of water up to Close range."
       },
       {
         "id": "consumable.cupbearers-bezoar",
@@ -6934,7 +6997,8 @@
         "category": "consumable",
         "roll": 4,
         "rules": "You can swallow this bezoar to become immune to poisons until your next long rest.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Swallow to become immune to poisons until your next long rest."
       },
       {
         "id": "consumable.mossmantle-potion",
@@ -6942,7 +7006,8 @@
         "category": "consumable",
         "roll": 5,
         "rules": "You can drink this tea to perfectly blend into natural environments until your next rest.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Perfectly blend into natural environments until your next rest."
       },
       {
         "id": "consumable.lyrebird-lozenge",
@@ -6950,7 +7015,8 @@
         "category": "consumable",
         "roll": 6,
         "rules": "You can dissolve this lozenge in your mouth to perfectly mimic any voice you’ve heard until the end of the scene.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Dissolve in your mouth to perfectly mimic any voice you’ve heard until the end of the scene."
       },
       {
         "id": "consumable.vial-of-featherfall",
@@ -6958,7 +7024,8 @@
         "category": "consumable",
         "roll": 7,
         "rules": "You can drink this potion to ignore damage from falling for the next 10 minutes.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Drink to ignore falling damage for the next 10 minutes."
       },
       {
         "id": "consumable.chimeric-saliva",
@@ -6966,7 +7033,8 @@
         "category": "consumable",
         "roll": 8,
         "rules": "You can apply this saliva to a weapon that deals physical damage to change its damage type to magic until your next rest.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Apply to a physical damage weapon to change its damage type to magic until your next rest."
       },
       {
         "id": "consumable.packet-of-space-dust",
@@ -6974,7 +7042,8 @@
         "category": "consumable",
         "roll": 9,
         "rules": "This dust causes anything it covers to become lighter than air. One packet contains enough dust to cover the contents of a picnic basket, and the effects last for an hour.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Anything covered in it becomes lighter than air for an hour. Covers the contents of a picnic basket."
       },
       {
         "id": "consumable.pipeweed",
@@ -6982,7 +7051,8 @@
         "category": "consumable",
         "roll": 10,
         "rules": "When you choose the Clear Stress downtime move during a short rest, you can smoke this non-intoxicating leaf to clear an additional Stress. Any other PCs who chose the Clear Stress downtime move also gain this benefit.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "When you choose Clear Stress during a short rest, smoke to clear an additional Stress. Other PCs who chose Clear Stress also gain this benefit."
       },
       {
         "id": "consumable.deathseers-powder",
@@ -6990,7 +7060,8 @@
         "category": "consumable",
         "roll": 11,
         "rules": "You can sprinkle this powder over a recently deceased corpse to conjure a spectral reprise of their final minute of life.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Sprinkle over a recently deceased corpse to conjure a spectral reprise of their final minute of life."
       },
       {
         "id": "consumable.slayers-salt",
@@ -6998,7 +7069,8 @@
         "category": "consumable",
         "roll": 12,
         "rules": "You can spread this salt in a line along windowsills or thresholds to create a magical barrier that undead creatures can’t cross until the line is broken.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Spread in a line along windowsills or thresholds. Undead can’t cross until the line is broken."
       },
       {
         "id": "consumable.yakamel-milk",
@@ -7006,7 +7078,8 @@
         "category": "consumable",
         "roll": 13,
         "rules": "After consuming this milk, the next time you clear 1 or more Hit Points, you clear an additional Hit Point.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "After consuming, the next time you clear 1 or more HP, clear an additional HP."
       },
       {
         "id": "consumable.glowmoss-mushroom",
@@ -7014,7 +7087,8 @@
         "category": "consumable",
         "roll": 14,
         "rules": "You can break this mushroom into pieces, causing it to glow bright blue until your next long rest.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Break into pieces to make it glow bright blue until your next long rest."
       },
       {
         "id": "consumable.red-ooze-oil",
@@ -7022,7 +7096,8 @@
         "category": "consumable",
         "roll": 15,
         "rules": "You can coat your weapon in this oil. The next successful attack you make with this weapon deals an extra 1d8 magic damage and temporarily Ignites the target. While Ignited, the target takes 1d4 magic damage when they take the spotlight.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Coat your weapon. Your next successful attack with it deals an extra 1d8 magic damage and temporarily Ignites the target. While Ignited, they take 1d4 magic damage when they take the spotlight."
       },
       {
         "id": "consumable.instant-camp",
@@ -7030,7 +7105,8 @@
         "category": "consumable",
         "roll": 16,
         "rules": "You can unfold this small mechanical box into a camping tent large enough to safely house six people. The tent collapses at the end of your next long rest.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Unfolds into a tent that safely houses six people. Collapses at the end of your next long rest."
       },
       {
         "id": "consumable.bundle-of-spiderlegs",
@@ -7038,7 +7114,8 @@
         "category": "consumable",
         "roll": 17,
         "rules": "You can eat these spiderlegs to walk on walls until your next rest.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Eat to walk on walls until your next rest."
       },
       {
         "id": "consumable.ciscan-fog-bottle",
@@ -7046,7 +7123,8 @@
         "category": "consumable",
         "roll": 18,
         "rules": "You can break this jar to fill the area within Close range with magical mist. A creature who enters the mist clears a Stress and becomes Hidden.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Break to fill the area within Close range with magical mist. A creature who enters the mist clears a Stress and becomes Hidden."
       },
       {
         "id": "consumable.snapthorn-seed",
@@ -7054,7 +7132,8 @@
         "category": "consumable",
         "roll": 19,
         "rules": "You can throw this seed at a point you can see. It explodes into a tangle of binding vines that temporarily Restrains all creatures within Close range of that point.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Throw at a point you can see. Vines temporarily Restrain all creatures within Close range of that point."
       },
       {
         "id": "consumable.sprite-bottle",
@@ -7062,7 +7141,8 @@
         "category": "consumable",
         "roll": 20,
         "rules": "When you mark your last Hit Point, this bottle shatters to release the Sprite inside. The Sprite clears all your Hit Points before fading from the Mortal Realm.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "When you mark your last HP, this shatters and the Sprite inside clears all your HP."
       },
       {
         "id": "consumable.gravity-bomb",
@@ -7070,7 +7150,8 @@
         "category": "consumable",
         "roll": 21,
         "rules": "You can throw this peach-sized mechanical orb at a point within Far range. It implodes and pulls all creatures and objects within Close range of that point into Melee range with it.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Throw at a point within Far range. It pulls all creatures and objects within Close range of that point into Melee range with it."
       },
       {
         "id": "consumable.gossip-flower",
@@ -7078,7 +7159,8 @@
         "category": "consumable",
         "roll": 22,
         "rules": "You can plant this seed in soil. It instantly grows into a small flower that records everything it hears for up to one week. When plucked, the flower recites what it recorded in real time, then withers.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Plant in soil to instantly grow a small flower that records everything it hears for up to one week. When plucked, it recites the recording in real time, then withers."
       },
       {
         "id": "consumable.displacement-token",
@@ -7086,7 +7168,8 @@
         "category": "consumable",
         "roll": 23,
         "rules": "You can swallow this token to conjure two illusions of yourself that you can control. Each illusion lasts until it takes damage or until your next rest.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Swallow to conjure two illusions of yourself that you control. Each lasts until it takes damage or until your next rest."
       },
       {
         "id": "consumable.night-hags-dust",
@@ -7094,7 +7177,8 @@
         "category": "consumable",
         "roll": 24,
         "rules": "You can blow this dust in an adversary’s face to prevent them from clearing Stress until your next long rest.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Blow in an adversary’s face to prevent them from clearing Stress until your next long rest."
       },
       {
         "id": "consumable.self-sewing-thread",
@@ -7102,7 +7186,8 @@
         "category": "consumable",
         "roll": 25,
         "rules": "You can use this thread to clear either a Hit Point or 2 Armor Slots.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Clear either a HP or 2 Armor Slots."
       },
       {
         "id": "consumable.stonemasons-fortune",
@@ -7110,7 +7195,8 @@
         "category": "consumable",
         "roll": 26,
         "rules": "When you throw this gray brick on the ground, it immediately grows into a 6-foot-tall, 10-foot-wide, and 2-foot- deep wall of solid stone.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Throw on the ground to immediately grow a solid stone wall, 6 feet tall, 10 feet wide, and 2 feet deep."
       },
       {
         "id": "consumable.mnemonic-potion",
@@ -7118,7 +7204,8 @@
         "category": "consumable",
         "roll": 27,
         "rules": "You can drink this potion to Utilize an Experience without spending a Hope.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Utilize an Experience without spending a Hope."
       },
       {
         "id": "consumable.salamander-salve",
@@ -7126,7 +7213,8 @@
         "category": "consumable",
         "roll": 28,
         "rules": "You can apply this salve to your skin to make yourself immune to heat until your next rest.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Apply to your skin to become immune to heat until your next rest."
       },
       {
         "id": "consumable.green-ooze-oil",
@@ -7134,7 +7222,8 @@
         "category": "consumable",
         "roll": 29,
         "rules": "You can coat your weapon in this oil. The next successful attack you make with this weapon deals an extra 1d8 magic damage and temporarily Corrodes the target. While Corroded, the target gains a −2 penalty to their damage thresholds.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Coat your weapon. Your next successful attack with it deals an extra 1d8 magic damage and temporarily Corrodes the target. While Corroded, they have a −2 penalty to their damage thresholds."
       },
       {
         "id": "consumable.sunlight-orb",
@@ -7142,7 +7231,8 @@
         "category": "consumable",
         "roll": 30,
         "rules": "You can shatter this orb to make the area within Very Far range appear as though it’s sunlit daytime for the next 24 hours.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Shatter to make the area within Very Far range appear as sunlit daytime for the next 24 hours."
       },
       {
         "id": "consumable.moonlight-orb",
@@ -7150,7 +7240,8 @@
         "category": "consumable",
         "roll": 31,
         "rules": "You can shatter this orb to make the area within Very Far range appear as though it’s moonlit nighttime for the next 24 hours.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Shatter to make the area within Very Far range appear as moonlit nighttime for the next 24 hours."
       },
       {
         "id": "consumable.midas-flask",
@@ -7158,7 +7249,8 @@
         "category": "consumable",
         "roll": 32,
         "rules": "You can pour this small flask of alchemical liquid over a mundane item to instantly transmute it into a handful of gold.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Pour over a mundane item to instantly transmute it into a handful of gold."
       },
       {
         "id": "consumable.staff-of-reversal",
@@ -7166,7 +7258,8 @@
         "category": "consumable",
         "roll": 33,
         "rules": "You can break this staff against the ground to reverse one magical transformation or effect within Far range.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Break against the ground to reverse one magical transformation or effect within Far range."
       },
       {
         "id": "consumable.berserkers-brew",
@@ -7174,7 +7267,8 @@
         "category": "consumable",
         "roll": 34,
         "rules": "When you drink this dram of liquid, you gain a bonus to your Strength and a penalty to your Finesse and Knowledge equal to your Instinct (minimum 1). This effect lasts until you make a death move or until your next rest.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Gain a bonus to your Strength and a penalty to your Finesse and Knowledge equal to your Instinct (minimum 1) until you make a death move or until your next rest."
       },
       {
         "id": "consumable.emberite-shard",
@@ -7182,7 +7276,8 @@
         "category": "consumable",
         "roll": 35,
         "rules": "Choose a point within Far range. All targets within Close range of that point must succeed on a Reaction Roll (16) or take 3d6 magic damage and become temporarily Ablaze. While Ablaze, a creature must roll a d4 whenever they make an action roll. On a result of 1, they mark a Hit Point. On a result of 4, they clear the Ablaze condition.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Choose a point within Far range. All targets within Close range of it must succeed on a Reaction Roll (16) or take 3d6 magic damage and become temporarily Ablaze. While Ablaze, a creature rolls a d4 whenever they make an action roll. 1: mark a HP. 4: clear Ablaze."
       },
       {
         "id": "consumable.arcticite-shard",
@@ -7190,7 +7285,8 @@
         "category": "consumable",
         "roll": 36,
         "rules": "Choose a point within Far range. All targets within Close range of that point must succeed on a Reaction Roll (16) or take 3d6 magic damage and become temporarily Restrained by ice.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Choose a point within Far range. All targets within Close range of it must succeed on a Reaction Roll (16) or take 3d6 magic damage and become temporarily Restrained."
       },
       {
         "id": "consumable.fulgurite-shard",
@@ -7198,7 +7294,8 @@
         "category": "consumable",
         "roll": 37,
         "rules": "Choose a point within Far range. All targets within Close range of that point must succeed on a Reaction Roll (16) or take 3d6 magic damage and mark 1d4 Stress as lightning crackles through the area.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Choose a point within Far range. All targets within Close range of it must succeed on a Reaction Roll (16) or take 3d6 magic damage and mark 1d4 Stress."
       },
       {
         "id": "consumable.demiurges-draught",
@@ -7206,7 +7303,8 @@
         "category": "consumable",
         "roll": 38,
         "rules": "You can drink this draught to gain a +1 bonus to your Proficiency for your next successful attack roll.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "+1 bonus to your Proficiency for your next successful attack roll."
       },
       {
         "id": "consumable.cockerel-claw-tea",
@@ -7214,7 +7312,8 @@
         "category": "consumable",
         "roll": 39,
         "rules": "You can drink this tea to refresh your features as if you had taken a long rest.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Drink to refresh your features as if you had taken a long rest."
       },
       {
         "id": "consumable.potion-of-vigilance",
@@ -7222,7 +7321,8 @@
         "category": "consumable",
         "roll": 40,
         "rules": "You can drink this potion to gain a +1 bonus to your Evasion until you mark a Hit Point.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "+1 bonus to your Evasion until you mark a HP."
       },
       {
         "id": "consumable.cacophonous-concoction",
@@ -7230,7 +7330,8 @@
         "category": "consumable",
         "roll": 41,
         "rules": "When you drink this potion, anything you say or do in the next hour becomes impossible for a witness to recount. Any attempts they make to communicate what they saw, heard, or otherwise sensed comes out garbled or nonsensical.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Witnesses can’t recount anything you say or do in the next hour. Any attempt to communicate it comes out garbled or nonsensical."
       },
       {
         "id": "consumable.nightmare-mead",
@@ -7238,7 +7339,8 @@
         "category": "consumable",
         "roll": 42,
         "rules": "You can drink this potion to discover the deepest fear of the next person you make eye contact with. When you do, the GM gains a Fear.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Discover the deepest fear of the next person you make eye contact with. When you do, the GM gains a Fear."
       },
       {
         "id": "consumable.stake-of-abjuration",
@@ -7246,7 +7348,8 @@
         "category": "consumable",
         "roll": 43,
         "rules": "You can hammer this stake into the ground and make a proclamation. Until your next rest, a creature within Far range of the stake who transgresses that proclamation must mark a Stress. The stake lasts until your next rest, then it shatters.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Hammer into the ground and make a proclamation. Until your next rest, a creature within Far range of the stake who transgresses it must mark a Stress."
       },
       {
         "id": "consumable.psychopomps-shroud",
@@ -7254,7 +7357,8 @@
         "category": "consumable",
         "roll": 44,
         "rules": "You can place this shroud over the corpse of a recently deceased creature. The creature’s spirit enters the shroud and becomes your spectral assistant until the next sunrise, when they pass through the veil of death and take the shroud with them.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Place over a recently deceased creature’s corpse. Its spirit becomes your spectral assistant until the next sunrise, then passes through the veil of death with the shroud."
       },
       {
         "id": "consumable.phial-of-deep-ink",
@@ -7262,7 +7366,8 @@
         "category": "consumable",
         "roll": 45,
         "rules": "You can drink this bottle of ink to transform into a cephalopod of roughly your size for the next hour. You gain rubbery skin, soft bones, the ability to breathe underwater, and new limbs until you have eight total.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Drink to become a cephalopod of roughly your size for the next hour. Gain rubbery skin, soft bones, underwater breathing, and new limbs until you have eight total."
       },
       {
         "id": "consumable.mesmers-tonic",
@@ -7270,7 +7375,8 @@
         "category": "consumable",
         "roll": 46,
         "rules": "When you drink this tonic, the only thing you can hear until your next rest are the surface thoughts of creatures within Very Close range.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Until your next rest, you hear only the surface thoughts of creatures within Very Close range."
       },
       {
         "id": "consumable.invisibility-potion",
@@ -7278,7 +7384,8 @@
         "category": "consumable",
         "roll": 47,
         "rules": "You are Hidden until you deal damage to another creature or until your next rest.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Hidden until you deal damage to another creature or until your next rest."
       },
       {
         "id": "consumable.formoid-serum",
@@ -7286,7 +7393,8 @@
         "category": "consumable",
         "roll": 48,
         "rules": "You can drink this potion to become a swarm of 16 million ants until the end of the scene. You keep and have access to all equipment, loot, and features.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Become a swarm of 16 million ants until the end of the scene. You keep and can use all equipment, loot, and features."
       },
       {
         "id": "consumable.steelskin-salve",
@@ -7294,7 +7402,8 @@
         "category": "consumable",
         "roll": 49,
         "rules": "You can apply this salve to your skin to gain a bonus to your damage thresholds equal to your tier until the end of the scene.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Apply to your skin for a bonus to your damage thresholds equal to your tier until the end of the scene."
       },
       {
         "id": "consumable.godlings-pomelo",
@@ -7302,7 +7411,8 @@
         "category": "consumable",
         "roll": 50,
         "rules": "You can eat this citrus fruit to clear all Hit Points and Stress.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Eat to clear all HP and Stress."
       },
       {
         "id": "consumable.snakeskin-spirit",
@@ -7310,7 +7420,8 @@
         "category": "consumable",
         "roll": 51,
         "rules": "You can drink this potion to slough off your outer layer of skin and heal a scar.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Drink to slough off your outer layer of skin and heal a scar."
       },
       {
         "id": "consumable.magic-users-malison",
@@ -7318,7 +7429,8 @@
         "category": "consumable",
         "roll": 52,
         "rules": "When you release this spellcaster’s trapped soul, you can cast one spell from a card in your vault as if it were in your loadout. This doesn’t work for permanently vaulted cards.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Release the trapped soul to cast one spell from a card in your vault as if it were in your loadout. Not for permanently vaulted cards."
       },
       {
         "id": "consumable.quintessential-severant",
@@ -7326,7 +7438,8 @@
         "category": "consumable",
         "roll": 53,
         "rules": "You can use this magic blade to cut one magical or metaphysical bond, such as an enchantment, contract, magical tether, or divine oath. When you do, the blade shatters.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Cut one magical or metaphysical bond (enchantment, contract, magical tether, divine oath). The blade then shatters."
       },
       {
         "id": "consumable.mask-of-the-echoed-self",
@@ -7334,7 +7447,8 @@
         "category": "consumable",
         "roll": 54,
         "rules": "You can wear this mask during your next level up to swap the values of any of your traits. When you do, the mask becomes your permanent face.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Wear during your next level up to swap the values of any of your traits. The mask then becomes your permanent face."
       },
       {
         "id": "consumable.necroprancers-bell",
@@ -7342,7 +7456,8 @@
         "category": "consumable",
         "roll": 55,
         "rules": "You can break this rusted, clapperless bell against the ground to summon a skeletal steed that climbs out of the earth and serves you until the next sunrise.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Break against the ground to summon a skeletal steed that serves you until the next sunrise."
       },
       {
         "id": "consumable.drakemantle",
@@ -7350,7 +7465,8 @@
         "category": "consumable",
         "roll": 56,
         "rules": "You can use this enchanted ancient dragon hide to gain draconic characteristics until the end of the scene, when the hide falls aways in tatters. Until then, you can fly and gain a +5 bonus to your damage thresholds and a +1 bonus to your Proficiency.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Until the end of the scene, gain draconic characteristics: you can fly and gain a +5 bonus to your damage thresholds and a +1 bonus to your Proficiency."
       },
       {
         "id": "consumable.gamblers-fallacy",
@@ -7358,7 +7474,8 @@
         "category": "consumable",
         "roll": 57,
         "rules": "You can spend any number of handfuls of gold by placing them into this slotted ceramic jar shaped like a pig. When you throw the jar at a point within Far range, it explodes and deals 1d20 magic damage for each handful of gold spent to all creatures within Close range of that point. All gold within the jar is destroyed.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Place any number of handfuls of gold in the jar, then throw it at a point within Far range. It deals 1d20 magic damage per handful to all creatures within Close range of that point. The gold is destroyed."
       },
       {
         "id": "consumable.lionheart-tonic",
@@ -7366,7 +7483,8 @@
         "category": "consumable",
         "roll": 58,
         "rules": "You can drink this tonic to gain a +1 bonus to your Proficiency until you roll with Fear.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "+1 bonus to your Proficiency until you roll with Fear."
       },
       {
         "id": "consumable.tears-of-the-undying-hero",
@@ -7374,7 +7492,8 @@
         "category": "consumable",
         "roll": 59,
         "rules": "When you drink this potion, death can’t touch you until your next long rest. When you would mark your last Hit Point, instead of making a death move, you make one final action roll before falling into a dreamless slumber until an ally chooses the Tend to Wounds downtime move to clear your Hit Points.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Until your next long rest, death can’t touch you. When you would mark your last HP, instead of a death move, make one final action roll, then fall into a dreamless slumber until an ally uses Tend to Wounds to clear your HP."
       },
       {
         "id": "consumable.featherstep-potion",
@@ -7382,7 +7501,8 @@
         "category": "consumable",
         "roll": 60,
         "rules": "You can drink this potion to sprout small wings from your ankles that give you a bonus to your Evasion equal to your tier until your next rest.",
-        "expansion": "hope-and-fear"
+        "expansion": "hope-and-fear",
+        "short": "Sprout small ankle wings: gain a bonus to your Evasion equal to your tier until your next rest."
       },
       {
         "id": "item.premium-bedroll",
